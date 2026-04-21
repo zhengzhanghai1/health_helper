@@ -1,8 +1,6 @@
 package com.longarc.android.healthhelper.ui.home
 
 import android.content.Intent
-import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -24,10 +22,8 @@ import com.longarc.android.healthhelper.ui.heart.HeartRateMeasureActivity
 class HomeFragment : Fragment() {
     private var bpValueView: TextView? = null
     private var bgValueView: TextView? = null
+    private var hrLatestView: TextView? = null
     private var heartAnimView: ImageView? = null
-    private var ecgAnimView: ImageView? = null
-    private var ecgMoveAnimator: ObjectAnimator? = null
-    private var ecgAlphaAnimator: ObjectAnimator? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,8 +36,8 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         bpValueView = view.findViewById(R.id.tv_home_bp_value)
         bgValueView = view.findViewById(R.id.tv_home_bg_value)
+        hrLatestView = view.findViewById(R.id.tv_home_hr_latest)
         heartAnimView = view.findViewById(R.id.iv_home_heart_anim)
-        ecgAnimView = view.findViewById(R.id.iv_home_ecg_anim)
 
         view.findViewById<View>(R.id.btn_measure_heart).setOnClickListener {
             startActivity(Intent(requireContext(), HeartRateMeasureActivity::class.java))
@@ -66,9 +62,6 @@ class HomeFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         heartAnimView?.clearAnimation()
-        ecgAnimView?.clearAnimation()
-        ecgMoveAnimator?.cancel()
-        ecgAlphaAnimator?.cancel()
     }
 
     private fun refreshLatestRecords() {
@@ -103,28 +96,17 @@ class HomeFragment : Fragment() {
             }
             bgValueView?.setTextColor(ContextCompat.getColor(requireContext(), bgColor))
         }
+
+        val latestHr = db.getLatestHeartRate()
+        hrLatestView?.text = if (latestHr == null) {
+            "${getString(R.string.latest_record)}: -- ${getString(R.string.bpm)}"
+        } else {
+            "${getString(R.string.latest_record)}: ${latestHr.bpm} ${getString(R.string.bpm)}"
+        }
     }
 
     private fun startCardAnimations() {
         val heartAnimation = AnimationUtils.loadAnimation(requireContext(), R.anim.heart_beat)
         heartAnimView?.startAnimation(heartAnimation)
-
-        ecgMoveAnimator?.cancel()
-        ecgAlphaAnimator?.cancel()
-
-        ecgAnimView?.let { wave ->
-            ecgMoveAnimator = ObjectAnimator.ofFloat(wave, View.TRANSLATION_X, -6f, 6f).apply {
-                duration = 700
-                repeatCount = ValueAnimator.INFINITE
-                repeatMode = ValueAnimator.REVERSE
-                start()
-            }
-            ecgAlphaAnimator = ObjectAnimator.ofFloat(wave, View.ALPHA, 0.76f, 1f).apply {
-                duration = 700
-                repeatCount = ValueAnimator.INFINITE
-                repeatMode = ValueAnimator.REVERSE
-                start()
-            }
-        }
     }
 }
