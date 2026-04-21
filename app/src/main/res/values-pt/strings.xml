@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">Início</string>
+    <string name="tracker">Rastreador</string>
+    <string name="settings">Configurações</string>
+    <string name="heart_rate">Frequência cardíaca</string>
+    <string name="blood_pressure">Pressão arterial</string>
+    <string name="blood_sugar">Glicose</string>
+    <string name="reminder">Lembrete</string>
+    <string name="language">Idioma</string>
+    <string name="add_record">Adicionar registro</string>
+    <string name="save">Salvar</string>
+    <string name="all_history">Histórico completo</string>
+    <string name="privacy_policy">Política de privacidade</string>
+    <string name="version">Versão</string>
+</resources>

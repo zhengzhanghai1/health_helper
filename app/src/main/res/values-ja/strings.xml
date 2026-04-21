@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">ホーム</string>
+    <string name="tracker">記録</string>
+    <string name="settings">設定</string>
+    <string name="heart_rate">心拍数</string>
+    <string name="blood_pressure">血圧</string>
+    <string name="blood_sugar">血糖</string>
+    <string name="reminder">リマインダー</string>
+    <string name="language">言語</string>
+    <string name="add_record">記録を追加</string>
+    <string name="save">保存</string>
+    <string name="all_history">すべての履歴</string>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="version">バージョン</string>
+</resources>

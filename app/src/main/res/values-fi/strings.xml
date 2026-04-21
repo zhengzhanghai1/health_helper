@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">Koti</string>
+    <string name="tracker">Seuranta</string>
+    <string name="settings">Asetukset</string>
+    <string name="heart_rate">Syke</string>
+    <string name="blood_pressure">Verenpaine</string>
+    <string name="blood_sugar">Verensokeri</string>
+    <string name="reminder">Muistutus</string>
+    <string name="language">Kieli</string>
+    <string name="add_record">Lisää merkintä</string>
+    <string name="save">Tallenna</string>
+    <string name="all_history">Koko historia</string>
+    <string name="privacy_policy">Tietosuojakäytäntö</string>
+    <string name="version">Versio</string>
+</resources>

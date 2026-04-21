@@ -1,0 +1,42 @@
+package com.longarc.android.healthhelper.ui.common
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.longarc.android.healthhelper.R
+
+class SimpleTwoLineAdapter(
+    private var items: List<Pair<String, String>>,
+    private val onLongClick: ((position: Int) -> Unit)? = null
+) : RecyclerView.Adapter<SimpleTwoLineAdapter.VH>() {
+
+    fun submit(newItems: List<Pair<String, String>>) {
+        items = newItems
+        notifyDataSetChanged()
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_simple_two_line, parent, false)
+        return VH(view)
+    }
+
+    override fun getItemCount(): Int = items.size
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val item = items[position]
+        holder.line1.text = item.first
+        holder.line2.text = item.second
+        holder.itemView.setOnLongClickListener {
+            onLongClick?.invoke(position)
+            true
+        }
+    }
+
+    class VH(view: View) : RecyclerView.ViewHolder(view) {
+        val line1: TextView = view.findViewById(R.id.tv_line_1)
+        val line2: TextView = view.findViewById(R.id.tv_line_2)
+    }
+}

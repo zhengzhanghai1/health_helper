@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">홈</string>
+    <string name="tracker">기록</string>
+    <string name="settings">설정</string>
+    <string name="heart_rate">심박수</string>
+    <string name="blood_pressure">혈압</string>
+    <string name="blood_sugar">혈당</string>
+    <string name="reminder">알림</string>
+    <string name="language">언어</string>
+    <string name="add_record">기록 추가</string>
+    <string name="save">저장</string>
+    <string name="all_history">전체 기록</string>
+    <string name="privacy_policy">개인정보 처리방침</string>
+    <string name="version">버전</string>
+</resources>

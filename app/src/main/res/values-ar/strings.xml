@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">الرئيسية</string>
+    <string name="tracker">المتابعة</string>
+    <string name="settings">الإعدادات</string>
+    <string name="heart_rate">معدل القلب</string>
+    <string name="blood_pressure">ضغط الدم</string>
+    <string name="blood_sugar">سكر الدم</string>
+    <string name="reminder">تذكير</string>
+    <string name="language">اللغة</string>
+    <string name="add_record">إضافة سجل</string>
+    <string name="save">حفظ</string>
+    <string name="all_history">كل السجل</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="version">الإصدار</string>
+</resources>

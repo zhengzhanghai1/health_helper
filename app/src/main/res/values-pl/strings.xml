@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">Start</string>
+    <string name="tracker">Rejestr</string>
+    <string name="settings">Ustawienia</string>
+    <string name="heart_rate">Tętno</string>
+    <string name="blood_pressure">Ciśnienie krwi</string>
+    <string name="blood_sugar">Poziom cukru</string>
+    <string name="reminder">Przypomnienie</string>
+    <string name="language">Język</string>
+    <string name="add_record">Dodaj wpis</string>
+    <string name="save">Zapisz</string>
+    <string name="all_history">Cała historia</string>
+    <string name="privacy_policy">Polityka prywatności</string>
+    <string name="version">Wersja</string>
+</resources>

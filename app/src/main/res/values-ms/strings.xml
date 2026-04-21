@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">Laman Utama</string>
+    <string name="tracker">Jejak</string>
+    <string name="settings">Tetapan</string>
+    <string name="heart_rate">Kadar denyutan jantung</string>
+    <string name="blood_pressure">Tekanan darah</string>
+    <string name="blood_sugar">Gula darah</string>
+    <string name="reminder">Peringatan</string>
+    <string name="language">Bahasa</string>
+    <string name="add_record">Tambah rekod</string>
+    <string name="save">Simpan</string>
+    <string name="all_history">Semua sejarah</string>
+    <string name="privacy_policy">Dasar privasi</string>
+    <string name="version">Versi</string>
+</resources>

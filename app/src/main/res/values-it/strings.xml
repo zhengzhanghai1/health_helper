@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">Home</string>
+    <string name="tracker">Tracciamento</string>
+    <string name="settings">Impostazioni</string>
+    <string name="heart_rate">Frequenza cardiaca</string>
+    <string name="blood_pressure">Pressione sanguigna</string>
+    <string name="blood_sugar">Glicemia</string>
+    <string name="reminder">Promemoria</string>
+    <string name="language">Lingua</string>
+    <string name="add_record">Aggiungi record</string>
+    <string name="save">Salva</string>
+    <string name="all_history">Cronologia completa</string>
+    <string name="privacy_policy">Informativa sulla privacy</string>
+    <string name="version">Versione</string>
+</resources>

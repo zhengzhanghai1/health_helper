@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">Hjem</string>
+    <string name="tracker">Sporing</string>
+    <string name="settings">Innstillinger</string>
+    <string name="heart_rate">Puls</string>
+    <string name="blood_pressure">Blodtrykk</string>
+    <string name="blood_sugar">Blodsukker</string>
+    <string name="reminder">Påminnelse</string>
+    <string name="language">Språk</string>
+    <string name="add_record">Legg til registrering</string>
+    <string name="save">Lagre</string>
+    <string name="all_history">All historikk</string>
+    <string name="privacy_policy">Personvernerklæring</string>
+    <string name="version">Versjon</string>
+</resources>

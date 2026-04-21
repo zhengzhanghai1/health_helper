@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FLASHLIGHT" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,6 +15,22 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.HealthHelper">
+        <receiver
+            android:name=".util.ReminderReceiver"
+            android:exported="false" />
+
+        <activity android:name=".ui.settings.PrivacyPolicyActivity" />
+        <activity android:name=".ui.language.LanguageActivity" />
+        <activity android:name=".ui.reminder.ReminderListActivity" />
+        <activity android:name=".ui.bg.BloodSugarOverviewActivity" />
+        <activity android:name=".ui.bg.BloodSugarHistoryActivity" />
+        <activity android:name=".ui.bg.AddBloodSugarActivity" />
+        <activity android:name=".ui.bp.BloodPressureOverviewActivity" />
+        <activity android:name=".ui.bp.BloodPressureHistoryActivity" />
+        <activity android:name=".ui.bp.AddBloodPressureActivity" />
+        <activity android:name=".ui.heart.HeartRateHistoryActivity" />
+        <activity android:name=".ui.heart.HeartRateMeasureActivity" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

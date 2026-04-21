@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">Home</string>
+    <string name="tracker">Tracker</string>
+    <string name="settings">Instellingen</string>
+    <string name="heart_rate">Hartslag</string>
+    <string name="blood_pressure">Bloeddruk</string>
+    <string name="blood_sugar">Bloedsuiker</string>
+    <string name="reminder">Herinnering</string>
+    <string name="language">Taal</string>
+    <string name="add_record">Registratie toevoegen</string>
+    <string name="save">Opslaan</string>
+    <string name="all_history">Alle geschiedenis</string>
+    <string name="privacy_policy">Privacybeleid</string>
+    <string name="version">Versie</string>
+</resources>

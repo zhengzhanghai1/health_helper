@@ -1,0 +1,15 @@
+<resources>
+    <string name="home">Acasă</string>
+    <string name="tracker">Monitorizare</string>
+    <string name="settings">Setări</string>
+    <string name="heart_rate">Ritm cardiac</string>
+    <string name="blood_pressure">Tensiune arterială</string>
+    <string name="blood_sugar">Glicemie</string>
+    <string name="reminder">Memento</string>
+    <string name="language">Limbă</string>
+    <string name="add_record">Adaugă înregistrare</string>
+    <string name="save">Salvează</string>
+    <string name="all_history">Istoric complet</string>
+    <string name="privacy_policy">Politica de confidențialitate</string>
+    <string name="version">Versiune</string>
+</resources>
