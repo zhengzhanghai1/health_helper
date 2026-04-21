@@ -76,10 +76,10 @@ class HomeFragment : Fragment() {
 
         val latestBp = db.getLatestBloodPressure()
         if (latestBp == null) {
-            bpValueView?.text = "--/--"
+            bpValueView?.text = "--/-- ${getString(R.string.mmhg)}"
             bpValueView?.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
         } else {
-            bpValueView?.text = "${latestBp.systolic}/${latestBp.diastolic}"
+            bpValueView?.text = "${latestBp.systolic}/${latestBp.diastolic} ${getString(R.string.mmhg)}"
             val bpColor = when (latestBp.type) {
                 BloodPressureType.LOW -> R.color.type_low
                 BloodPressureType.IDEAL, BloodPressureType.NORMAL -> R.color.type_normal
@@ -91,10 +91,10 @@ class HomeFragment : Fragment() {
 
         val latestBg = db.getLatestBloodSugar()
         if (latestBg == null) {
-            bgValueView?.text = "--"
+            bgValueView?.text = "-- ${getString(R.string.mmol_l)}"
             bgValueView?.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
         } else {
-            bgValueView?.text = String.format("%.1f", latestBg.valueMmolL)
+            bgValueView?.text = String.format("%.1f %s", latestBg.valueMmolL, getString(R.string.mmol_l))
             val bgColor = when (latestBg.type) {
                 BloodSugarType.HYPO -> R.color.type_low
                 BloodSugarType.NORMAL -> R.color.type_normal
