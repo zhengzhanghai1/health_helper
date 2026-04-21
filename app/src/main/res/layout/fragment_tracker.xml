@@ -11,6 +11,8 @@
         android:id="@+id/tracker_tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        app:tabBackground="@android:color/transparent"
         app:tabIndicatorColor="@color/primary_green"
         app:tabSelectedTextColor="@color/primary_green_dark"
         app:tabTextColor="@color/text_secondary" />

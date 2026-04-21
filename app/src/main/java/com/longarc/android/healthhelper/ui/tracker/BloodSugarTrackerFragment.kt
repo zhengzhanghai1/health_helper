@@ -7,21 +7,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Spinner
-import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.data.HealthRepository
 import com.longarc.android.healthhelper.model.BloodSugarState
 import com.longarc.android.healthhelper.ui.bg.AddBloodSugarActivity
 import com.longarc.android.healthhelper.ui.bg.BloodSugarHistoryActivity
-import com.longarc.android.healthhelper.ui.bg.BloodSugarOverviewActivity
+import com.longarc.android.healthhelper.ui.common.BloodSugarBarChartView
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
 
 class BloodSugarTrackerFragment : Fragment() {
     private lateinit var stateSpinner: Spinner
-    private lateinit var latestValue: TextView
-    private lateinit var latestType: TextView
+    private lateinit var bgChart: BloodSugarBarChartView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -31,8 +29,7 @@ class BloodSugarTrackerFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         stateSpinner = view.findViewById(R.id.sp_state_filter)
-        latestValue = view.findViewById(R.id.tv_bg_latest)
-        latestType = view.findViewById(R.id.tv_bg_latest_type)
+        bgChart = view.findViewById(R.id.view_bg_chart)
 
         val labels = BloodSugarState.entries.map { UiTextMapper.bgStateText(requireContext(), it) }
         stateSpinner.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, labels)
@@ -48,9 +45,6 @@ class BloodSugarTrackerFragment : Fragment() {
         view.findViewById<View>(R.id.btn_bg_add).setOnClickListener {
             startActivity(Intent(requireContext(), AddBloodSugarActivity::class.java))
         }
-        view.findViewById<View>(R.id.btn_bg_overview).setOnClickListener {
-            startActivity(Intent(requireContext(), BloodSugarOverviewActivity::class.java))
-        }
         view.findViewById<View>(R.id.btn_bg_history).setOnClickListener {
             startActivity(Intent(requireContext(), BloodSugarHistoryActivity::class.java))
         }
@@ -59,14 +53,17 @@ class BloodSugarTrackerFragment : Fragment() {
         }
     }
 
-    private fun refresh(state: BloodSugarState) {
-        val latest = HealthRepository.get(requireContext()).db.getLatestBloodSugar(state)
-        if (latest == null) {
-            latestValue.text = getString(R.string.no_data)
-            latestType.text = ""
-        } else {
-            latestValue.text = String.format("%.1f %s", latest.valueMmolL, getString(R.string.mmol_l))
-            latestType.text = UiTextMapper.bgTypeText(requireContext(), latest.type)
+    override fun onResume() {
+        super.onResume()
+        if (::stateSpinner.isInitialized) {
+            refresh(BloodSugarState.entries[stateSpinner.selectedItemPosition])
         }
+    }
+
+    private fun refresh(state: BloodSugarState) {
+        val records = HealthRepository.get(requireContext()).db
+            .getBloodSugarHistory(state, 500)
+            .sortedBy { it.measuredAt }
+        bgChart.setRecords(records)
     }
 }
