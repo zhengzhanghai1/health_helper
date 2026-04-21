@@ -10,12 +10,7 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/new_record"
-            android:textStyle="bold"
-            android:textSize="24sp" />
+        <include layout="@layout/layout_top_bar" />
 
         <Spinner
             android:id="@+id/sp_bg_state"

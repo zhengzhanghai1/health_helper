@@ -29,14 +29,30 @@
             android:orientation="horizontal"
             android:padding="16dp">
 
-            <TextView
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="HR"
-                android:textSize="40sp"
-                android:textStyle="bold"
-                android:textColor="@android:color/white" />
+                android:gravity="center"
+                android:paddingEnd="8dp">
+
+                <ImageView
+                    android:id="@+id/iv_home_heart_anim"
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:src="@drawable/ic_heart_pulse"
+                    android:contentDescription="@string/heart_rate" />
+
+                <ImageView
+                    android:id="@+id/iv_home_ecg_anim"
+                    android:layout_width="42dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="end|bottom"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginBottom="11dp"
+                    android:src="@drawable/ic_ecg_line"
+                    android:contentDescription="@string/heart_rate" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -99,6 +115,7 @@
                     android:textSize="18sp" />
 
                 <TextView
+                    android:id="@+id/tv_home_bp_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
@@ -135,6 +152,7 @@
                     android:textSize="18sp" />
 
                 <TextView
+                    android:id="@+id/tv_home_bg_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"

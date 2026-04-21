@@ -24,8 +24,8 @@ class BloodSugarOverviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bg_overview)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = getString(R.string.blood_sugar)
+        findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_sugar)
+        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
 
         spinner = findViewById(R.id.sp_bg_filter_overview)
         tvStats = findViewById(R.id.tv_bg_stats)
@@ -80,8 +80,4 @@ class BloodSugarOverviewActivity : AppCompatActivity() {
         StatsBarRenderer.renderBars(this, countsContainer, rows, R.drawable.bg_round_soft_green)
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
 }

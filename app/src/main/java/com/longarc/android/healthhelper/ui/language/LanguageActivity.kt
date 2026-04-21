@@ -12,8 +12,8 @@ class LanguageActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_language)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = getString(R.string.language)
+        findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.language)
+        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
 
         val recycler = findViewById<RecyclerView>(R.id.recycler_languages)
         recycler.layoutManager = LinearLayoutManager(this)
@@ -47,11 +47,6 @@ class LanguageActivity : AppCompatActivity() {
             LocaleManager.setLocale(this, it)
             recreate()
         }
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
     }
 
     data class LangItem(val tag: String, val name: String)

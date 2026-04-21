@@ -26,8 +26,8 @@ class BloodPressureOverviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bp_overview)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = getString(R.string.blood_pressure)
+        findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_pressure)
+        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
 
         tvStats = findViewById(R.id.tv_bp_stats)
         countsContainer = findViewById(R.id.layout_bp_counts)
@@ -87,8 +87,4 @@ class BloodPressureOverviewActivity : AppCompatActivity() {
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
 }

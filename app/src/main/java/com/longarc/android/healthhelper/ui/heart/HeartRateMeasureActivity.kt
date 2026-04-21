@@ -43,8 +43,8 @@ class HeartRateMeasureActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_heart_rate_measure)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = getString(R.string.heart_rate)
+        findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.heart_rate)
+        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
 
         tvValue = findViewById(R.id.tv_hr_value)
         val toggle = findViewById<Button>(R.id.btn_toggle_measure)
@@ -104,8 +104,4 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         }
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
 }

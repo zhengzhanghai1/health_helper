@@ -21,8 +21,8 @@ class AddBloodPressureActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_blood_pressure)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = getString(R.string.new_record)
+        findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.new_record)
+        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
 
         val npSys = findViewById<NumberPicker>(R.id.np_systolic)
         val npDia = findViewById<NumberPicker>(R.id.np_diastolic)
@@ -69,8 +69,4 @@ class AddBloodPressureActivity : AppCompatActivity() {
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
 }

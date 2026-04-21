@@ -19,10 +19,9 @@ class BloodSugarHistoryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_simple_list)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = getString(R.string.blood_sugar)
+        findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_sugar)
+        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
 
-        findViewById<TextView>(R.id.tv_title).text = getString(R.string.blood_sugar)
         val recycler = findViewById<RecyclerView>(R.id.recycler)
         recycler.layoutManager = LinearLayoutManager(this)
 
@@ -40,8 +39,4 @@ class BloodSugarHistoryActivity : AppCompatActivity() {
         }
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
 }

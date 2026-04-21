@@ -24,8 +24,8 @@ class AddBloodSugarActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_blood_sugar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = getString(R.string.new_record)
+        findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.new_record)
+        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
 
         val spinner = findViewById<Spinner>(R.id.sp_bg_state)
         val seek = findViewById<SeekBar>(R.id.seek_bg)
@@ -93,8 +93,4 @@ class AddBloodSugarActivity : AppCompatActivity() {
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
-    }
 }

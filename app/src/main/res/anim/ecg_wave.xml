@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:repeatMode="restart"
+    android:repeatCount="infinite"
+    android:interpolator="@android:anim/linear_interpolator">
+    <translate
+        android:duration="820"
+        android:fromXDelta="-12%"
+        android:toXDelta="12%" />
+    <alpha
+        android:duration="820"
+        android:fromAlpha="0.78"
+        android:toAlpha="1.0" />
+</set>
