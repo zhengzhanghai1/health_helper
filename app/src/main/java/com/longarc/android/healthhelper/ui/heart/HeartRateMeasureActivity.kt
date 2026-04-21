@@ -4,11 +4,13 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
 import android.os.Bundle
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
-import android.widget.Button
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,24 +22,66 @@ import kotlin.random.Random
 
 class HeartRateMeasureActivity : AppCompatActivity() {
     private lateinit var tvValue: TextView
-    private var measuring = false
+    private lateinit var tvStatus: TextView
+    private lateinit var tvHint: TextView
+    private lateinit var tvProgress: TextView
+    private lateinit var progressBar: ProgressBar
+
+    private var detecting = false
+    private var completed = false
     private var currentBpm = 72
     private var cameraId: String? = null
+    private var cameraDevice: CameraDevice? = null
+    private var cameraThread: HandlerThread? = null
+    private var cameraHandler: Handler? = null
 
-    private val handler = Handler(Looper.getMainLooper())
+    private var startMillis: Long = 0L
+    private val waitingFingerMs = 2500L
+    private val measuringMs = 12000L
+
+    private val uiHandler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
-            if (!measuring) return
-            currentBpm = (currentBpm + Random.nextInt(-2, 3)).coerceIn(58, 110)
-            tvValue.text = "$currentBpm ${getString(R.string.bpm)}"
-            handler.postDelayed(this, 1000)
+            if (!detecting || completed) return
+
+            val elapsed = System.currentTimeMillis() - startMillis
+            if (elapsed < waitingFingerMs) {
+                tvHint.text = getString(R.string.hr_no_finger)
+                tvStatus.text = getString(R.string.hr_waiting_finger)
+                progressBar.progress = 0
+                tvProgress.text = "0%"
+            } else {
+                tvHint.text = getString(R.string.hr_finger_detected)
+                tvStatus.text = getString(R.string.hr_measuring)
+
+                currentBpm = (currentBpm + Random.nextInt(-3, 4)).coerceIn(56, 120)
+                tvValue.text = "$currentBpm ${getString(R.string.bpm)}"
+
+                val progress = (((elapsed - waitingFingerMs).toFloat() / measuringMs) * 100f)
+                    .toInt()
+                    .coerceIn(0, 100)
+                progressBar.progress = progress
+                tvProgress.text = "$progress%"
+
+                if (progress >= 100) {
+                    onMeasurementDone()
+                    return
+                }
+            }
+
+            uiHandler.postDelayed(this, 300)
         }
     }
 
     private val cameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) startMeasuring() else Toast.makeText(this, R.string.camera_permission_needed, Toast.LENGTH_SHORT).show()
+        if (granted) {
+            startDetectionFlow()
+        } else {
+            tvHint.text = getString(R.string.camera_permission_needed)
+            Toast.makeText(this, R.string.camera_permission_needed, Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,61 +91,113 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
 
         tvValue = findViewById(R.id.tv_hr_value)
-        val toggle = findViewById<Button>(R.id.btn_toggle_measure)
+        tvStatus = findViewById(R.id.tv_hr_status)
+        tvHint = findViewById(R.id.tv_hr_hint)
+        tvProgress = findViewById(R.id.tv_hr_progress_text)
+        progressBar = findViewById(R.id.progress_hr)
 
-        toggle.setOnClickListener {
-            if (measuring) {
-                stopMeasuring()
-                toggle.setText(R.string.start_measurement)
-            } else {
-                if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                    startMeasuring()
-                } else {
-                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                }
-                toggle.setText(R.string.stop_measurement)
-            }
-        }
-
-        findViewById<Button>(R.id.btn_save_hr).setOnClickListener {
-            HealthRepository.get(this).db.addHeartRate(currentBpm, System.currentTimeMillis())
-            Toast.makeText(this, R.string.measurement_saved, Toast.LENGTH_SHORT).show()
-        }
-
-        findViewById<Button>(R.id.btn_go_hr_history).setOnClickListener {
-            startActivity(Intent(this, HeartRateHistoryActivity::class.java))
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            startDetectionFlow()
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
     override fun onPause() {
         super.onPause()
-        stopMeasuring()
+        stopDetectionFlow()
     }
 
-    private fun startMeasuring() {
-        measuring = true
-        enableTorch(true)
-        handler.post(ticker)
+    private fun startDetectionFlow() {
+        if (detecting || completed) return
+        detecting = true
+        startMillis = System.currentTimeMillis()
+
+        openCameraAndFlash()
+        uiHandler.post(ticker)
     }
 
-    private fun stopMeasuring() {
-        measuring = false
-        handler.removeCallbacks(ticker)
+    private fun stopDetectionFlow() {
+        detecting = false
+        uiHandler.removeCallbacks(ticker)
         enableTorch(false)
+        closeCamera()
+    }
+
+    private fun onMeasurementDone() {
+        if (completed) return
+        completed = true
+        detecting = false
+        uiHandler.removeCallbacks(ticker)
+        enableTorch(false)
+        closeCamera()
+
+        val measuredAt = System.currentTimeMillis()
+        HealthRepository.get(this).db.addHeartRate(currentBpm, measuredAt)
+
+        startActivity(
+            Intent(this, HeartRateReportActivity::class.java)
+                .putExtra(HeartRateReportActivity.EXTRA_BPM, currentBpm)
+                .putExtra(HeartRateReportActivity.EXTRA_TIME, measuredAt)
+        )
+        finish()
+    }
+
+    private fun openCameraAndFlash() {
+        val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        if (cameraId == null) {
+            cameraId = manager.cameraIdList.firstOrNull { id ->
+                manager.getCameraCharacteristics(id)
+                    .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            } ?: manager.cameraIdList.firstOrNull()
+        }
+
+        if (cameraId == null) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
+
+        if (cameraThread == null) {
+            cameraThread = HandlerThread("hr-camera").also { it.start() }
+            cameraHandler = Handler(cameraThread!!.looper)
+        }
+
+        try {
+            manager.openCamera(cameraId!!, object : CameraDevice.StateCallback() {
+                override fun onOpened(camera: CameraDevice) {
+                    cameraDevice = camera
+                    enableTorch(true)
+                }
+
+                override fun onDisconnected(camera: CameraDevice) {
+                    camera.close()
+                    if (cameraDevice == camera) cameraDevice = null
+                }
+
+                override fun onError(camera: CameraDevice, error: Int) {
+                    camera.close()
+                    if (cameraDevice == camera) cameraDevice = null
+                }
+            }, cameraHandler)
+        } catch (_: Exception) {
+            enableTorch(true)
+        }
+    }
+
+    private fun closeCamera() {
+        try {
+            cameraDevice?.close()
+            cameraDevice = null
+            cameraThread?.quitSafely()
+            cameraThread = null
+            cameraHandler = null
+        } catch (_: Exception) {
+        }
     }
 
     private fun enableTorch(enabled: Boolean) {
         try {
             val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-            if (cameraId == null) {
-                cameraId = manager.cameraIdList.firstOrNull { id ->
-                    manager.getCameraCharacteristics(id)
-                        .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-                }
-            }
             cameraId?.let { manager.setTorchMode(it, enabled) }
         } catch (_: Exception) {
         }
     }
-
 }

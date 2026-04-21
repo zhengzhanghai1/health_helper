@@ -29,6 +29,7 @@
         <activity android:name=".ui.bp.BloodPressureHistoryActivity" />
         <activity android:name=".ui.bp.AddBloodPressureActivity" />
         <activity android:name=".ui.heart.HeartRateHistoryActivity" />
+        <activity android:name=".ui.heart.HeartRateReportActivity" />
         <activity android:name=".ui.heart.HeartRateMeasureActivity" />
 
         <activity

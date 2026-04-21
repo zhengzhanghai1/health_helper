@@ -12,42 +12,77 @@
         android:id="@+id/tv_hr_value"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="16dp"
         android:text="0 BPM"
         android:textStyle="bold"
         android:textSize="46sp"
         android:textColor="@color/primary_green_dark" />
 
     <TextView
-        android:id="@+id/tv_hr_hint"
-        android:layout_width="wrap_content"
+        android:id="@+id/tv_hr_status"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="@string/place_finger_hint"
-        android:textColor="@color/text_secondary" />
+        android:text="Checking finger..."
+        android:textColor="@color/text_primary"
+        android:textStyle="bold"
+        android:textSize="16sp" />
 
-    <Button
-        android:id="@+id/btn_toggle_measure"
+    <ProgressBar
+        android:id="@+id/progress_hr"
+        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/bg_round_primary"
-        android:text="@string/start_measurement"
-        android:textAllCaps="false" />
-
-    <Button
-        android:id="@+id/btn_save_hr"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="12dp"
         android:layout_marginTop="10dp"
-        android:text="@string/save"
-        android:textAllCaps="false" />
+        android:max="100"
+        android:progress="0" />
 
-    <Button
-        android:id="@+id/btn_go_hr_history"
+    <TextView
+        android:id="@+id/tv_hr_progress_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="@string/heart_rate_history"
-        android:textAllCaps="false" />
+        android:layout_marginTop="6dp"
+        android:text="0%"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tv_hr_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="No finger detected, please place your finger on the camera and flash."
+        android:textColor="@color/type_hyper"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_round_card"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Operation Guide"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:textColor="@color/text_primary" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="1. Place finger on rear camera and flash.\n2. Keep still and avoid pressing too hard.\n3. Wait until progress reaches 100%, then report is generated automatically."
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
 </LinearLayout>
