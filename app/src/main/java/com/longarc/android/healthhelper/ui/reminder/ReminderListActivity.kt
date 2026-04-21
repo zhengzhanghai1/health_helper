@@ -16,16 +16,16 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.data.HealthRepository
+import com.longarc.android.healthhelper.model.Reminder
 import com.longarc.android.healthhelper.model.RecordKind
-import com.longarc.android.healthhelper.ui.common.SimpleTwoLineAdapter
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.ReminderScheduler
 
 class ReminderListActivity : AppCompatActivity() {
     private lateinit var recycler: RecyclerView
-    private lateinit var adapter: SimpleTwoLineAdapter
+    private lateinit var adapter: ReminderAdapter
     private val db by lazy { HealthRepository.get(this).db }
-    private var reminders = emptyList<com.longarc.android.healthhelper.model.Reminder>()
+    private var reminders = emptyList<Reminder>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,13 +36,27 @@ class ReminderListActivity : AppCompatActivity() {
         recycler = findViewById(R.id.recycler)
         recycler.layoutManager = LinearLayoutManager(this)
 
-        adapter = SimpleTwoLineAdapter(emptyList()) { position ->
-            val target = reminders.getOrNull(position) ?: return@SimpleTwoLineAdapter
-            db.deleteReminder(target.id)
-            ReminderScheduler.cancel(this, target.id)
-            Toast.makeText(this, R.string.record_deleted, Toast.LENGTH_SHORT).show()
-            loadData()
-        }
+        adapter = ReminderAdapter(
+            items = emptyList(),
+            onToggle = { reminder, isEnabled ->
+                db.updateReminderEnabled(reminder.id, isEnabled)
+                try {
+                    if (isEnabled) {
+                        ReminderScheduler.schedule(this, reminder.copy(enabled = true))
+                    } else {
+                        ReminderScheduler.cancel(this, reminder.id)
+                    }
+                } catch (_: Exception) {
+                }
+                recycler.post { loadData() }
+            },
+            onLongClick = { reminder ->
+                db.deleteReminder(reminder.id)
+                ReminderScheduler.cancel(this, reminder.id)
+                Toast.makeText(this, R.string.record_deleted, Toast.LENGTH_SHORT).show()
+                loadData()
+            }
+        )
         recycler.adapter = adapter
 
         val button = findViewById<Button>(R.id.btn_primary)
@@ -73,7 +87,11 @@ class ReminderListActivity : AppCompatActivity() {
                 weekdaysNames.mapIndexedNotNull { idx, d -> if ((it.weekdaysMask and (1 shl idx)) != 0) d else null }
                     .joinToString(",")
             }
-            UiTextMapper.recordKindText(this, it.kind) to "$time · $days"
+            ReminderAdapter.ReminderRow(
+                reminder = it,
+                line1 = UiTextMapper.recordKindText(this, it.kind),
+                line2 = "$time · $days"
+            )
         })
     }
 

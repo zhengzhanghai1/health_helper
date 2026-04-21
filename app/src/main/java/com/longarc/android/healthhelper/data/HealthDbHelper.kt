@@ -324,6 +324,13 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         writableDatabase.delete("reminders", "id=?", arrayOf(id.toString()))
     }
 
+    fun updateReminderEnabled(id: Long, enabled: Boolean) {
+        val values = ContentValues().apply {
+            put("enabled", if (enabled) 1 else 0)
+        }
+        writableDatabase.update("reminders", values, "id=?", arrayOf(id.toString()))
+    }
+
     fun seedIfEmpty() {
         if (getBloodPressureHistory(1).isNotEmpty() || getBloodSugarHistory(limit = 1).isNotEmpty()) return
 
