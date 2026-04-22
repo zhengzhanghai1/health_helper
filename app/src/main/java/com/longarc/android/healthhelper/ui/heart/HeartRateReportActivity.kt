@@ -12,7 +12,7 @@ class HeartRateReportActivity : AppCompatActivity() {
         setContentView(R.layout.activity_heart_rate_report)
 
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.detail)
-        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
         val bpm = intent.getIntExtra(EXTRA_BPM, 0)
         val measuredTime = intent.getLongExtra(EXTRA_TIME, System.currentTimeMillis())

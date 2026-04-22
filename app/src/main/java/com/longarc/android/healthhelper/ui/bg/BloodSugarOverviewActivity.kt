@@ -25,7 +25,7 @@ class BloodSugarOverviewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bg_overview)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_sugar)
-        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
         spinner = findViewById(R.id.sp_bg_filter_overview)
         tvStats = findViewById(R.id.tv_bg_stats)

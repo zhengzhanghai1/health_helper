@@ -20,7 +20,7 @@ class BloodSugarHistoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_simple_list)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_sugar)
-        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
         val recycler = findViewById<RecyclerView>(R.id.recycler)
         recycler.layoutManager = LinearLayoutManager(this)

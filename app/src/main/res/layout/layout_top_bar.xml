@@ -2,20 +2,20 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="56dp"
-    android:paddingStart="8dp"
+    android:paddingStart="0dp"
     android:paddingEnd="8dp"
     android:gravity="center_vertical">
 
-    <TextView
+    <ImageView
         android:id="@+id/btn_top_back"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_centerVertical="true"
-        android:gravity="center"
-        android:text="&lt;"
-        android:textSize="20sp"
-        android:textStyle="bold"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_back"
         android:clickable="true"
+        android:contentDescription="@string/app_name"
         android:focusable="true" />
 
     <TextView

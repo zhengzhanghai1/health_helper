@@ -13,7 +13,7 @@ class LanguageActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_language)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.language)
-        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
         val recycler = findViewById<RecyclerView>(R.id.recycler_languages)
         recycler.layoutManager = LinearLayoutManager(this)

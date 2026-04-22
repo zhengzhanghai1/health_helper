@@ -20,7 +20,7 @@ class AddBloodPressureActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_blood_pressure)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.new_record)
-        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
         val npSys = findViewById<CenterScalePickerView>(R.id.np_systolic)
         val npDia = findViewById<CenterScalePickerView>(R.id.np_diastolic)

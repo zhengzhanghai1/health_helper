@@ -27,7 +27,7 @@ class BloodPressureOverviewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bp_overview)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_pressure)
-        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
         tvStats = findViewById(R.id.tv_bp_stats)
         countsContainer = findViewById(R.id.layout_bp_counts)

@@ -88,7 +88,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_heart_rate_measure)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.heart_rate)
-        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
         tvValue = findViewById(R.id.tv_hr_value)
         tvStatus = findViewById(R.id.tv_hr_status)

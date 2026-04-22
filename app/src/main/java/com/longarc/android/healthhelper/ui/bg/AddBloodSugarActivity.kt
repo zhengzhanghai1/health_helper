@@ -29,7 +29,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_blood_sugar)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.new_record)
-        findViewById<TextView>(R.id.btn_top_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
         val spinner = findViewById<Spinner>(R.id.sp_bg_state)
         val seek = findViewById<SeekBar>(R.id.seek_bg)
