@@ -1,9 +1,11 @@
 package com.longarc.android.healthhelper.ui.bp
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.data.HealthRepository
@@ -27,23 +29,25 @@ class AddBloodPressureActivity : AppCompatActivity() {
         val npPulse = findViewById<CenterScalePickerView>(R.id.np_pulse)
         val tvType = findViewById<TextView>(R.id.tv_bp_type)
         val tvTime = findViewById<TextView>(R.id.tv_time_value)
-        val npYear = findViewById<CenterScalePickerView>(R.id.np_bp_year)
-        val npMonth = findViewById<CenterScalePickerView>(R.id.np_bp_month)
-        val npDay = findViewById<CenterScalePickerView>(R.id.np_bp_day)
-        val npHour = findViewById<CenterScalePickerView>(R.id.np_bp_hour)
-        val npMinute = findViewById<CenterScalePickerView>(R.id.np_bp_minute)
 
-        npSys.setRange(70, 220); npSys.setValue(100)
-        npDia.setRange(40, 130); npDia.setValue(60)
-        npPulse.setRange(40, 200); npPulse.setValue(60)
+        npSys.setRange(70, 220)
+        npSys.setValue(100)
+        npDia.setRange(40, 130)
+        npDia.setValue(60)
+        npPulse.setRange(40, 200)
+        npPulse.setValue(60)
 
         fun refreshType() {
             val t = HealthRules.classifyBloodPressure(npSys.getValue(), npDia.getValue())
             tvType.text = UiTextMapper.bpTypeText(this, t)
         }
+
         refreshType()
         tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
-        bindInlineDatePicker(npYear, npMonth, npDay, npHour, npMinute, tvTime)
+
+        findViewById<android.view.View>(R.id.layout_bp_time_select).setOnClickListener {
+            showTimePickerDialog(tvTime)
+        }
 
         npSys.setOnValueChangedListener { refreshType() }
         npDia.setOnValueChangedListener { refreshType() }
@@ -63,13 +67,50 @@ class AddBloodPressureActivity : AppCompatActivity() {
         }
     }
 
+    private fun showTimePickerDialog(tvTime: TextView) {
+        val content = LayoutInflater.from(this).inflate(R.layout.dialog_bp_time_picker, null)
+        val npYear = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_year)
+        val npMonth = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_month)
+        val npDay = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_day)
+        val npHour = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_hour)
+        val npMinute = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_minute)
+        val preview = content.findViewById<TextView>(R.id.tv_dialog_bp_time_preview)
+
+        var dialogSelectedTime = selectedTime
+        bindInlineDatePicker(npYear, npMonth, npDay, npHour, npMinute) {
+            dialogSelectedTime = it
+            preview.text = DateTimeUtils.formatDateTime(it)
+        }
+        preview.text = DateTimeUtils.formatDateTime(dialogSelectedTime)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.date_time))
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                selectedTime = dialogSelectedTime
+                tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
+            }
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_round)
+            dialog.window?.attributes = dialog.window?.attributes?.apply {
+                windowAnimations = R.style.DialogAnimationSoft
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.textSize = 18f
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.textSize = 18f
+        }
+        dialog.show()
+    }
+
     private fun bindInlineDatePicker(
         npYear: CenterScalePickerView,
         npMonth: CenterScalePickerView,
         npDay: CenterScalePickerView,
         npHour: CenterScalePickerView,
         npMinute: CenterScalePickerView,
-        tvTime: TextView
+        onTimeChanged: (Long) -> Unit
     ) {
         val c = Calendar.getInstance().apply { timeInMillis = selectedTime }
         var updating = false
@@ -101,8 +142,7 @@ class AddBloodPressureActivity : AppCompatActivity() {
             if (ensureDayRange) updateDayRangeIfNeeded()
             c.set(npYear.getValue(), npMonth.getValue() - 1, npDay.getValue(), npHour.getValue(), npMinute.getValue(), 0)
             c.set(Calendar.MILLISECOND, 0)
-            selectedTime = c.timeInMillis
-            tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
+            onTimeChanged(c.timeInMillis)
             updating = false
         }
 
@@ -116,5 +156,4 @@ class AddBloodPressureActivity : AppCompatActivity() {
         npMinute.setOnValueChangedListener { syncTime(false) }
         syncTime(true)
     }
-
 }
