@@ -5,8 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
-import android.widget.Spinner
+import android.widget.PopupMenu
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.data.HealthRepository
@@ -18,8 +18,10 @@ import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
 
 class BloodSugarTrackerFragment : Fragment() {
-    private lateinit var stateSpinner: Spinner
+    private lateinit var stateLabel: TextView
+    private lateinit var stateSelectButton: View
     private lateinit var bgChart: BloodSugarBarChartView
+    private var selectedState: BloodSugarState = BloodSugarState.ALL
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -28,19 +30,24 @@ class BloodSugarTrackerFragment : Fragment() {
     ): View = inflater.inflate(R.layout.fragment_bg_tracker, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        stateSpinner = view.findViewById(R.id.sp_state_filter)
+        stateSelectButton = view.findViewById(R.id.btn_bg_state_select)
+        stateLabel = view.findViewById(R.id.tv_bg_state_filter)
         bgChart = view.findViewById(R.id.view_bg_chart)
 
-        val labels = BloodSugarState.entries.map { UiTextMapper.bgStateText(requireContext(), it) }
-        stateSpinner.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, labels)
-        stateSpinner.setSelection(0)
-        stateSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                refresh(BloodSugarState.entries[position])
+        stateSelectButton.setOnClickListener {
+            PopupMenu(requireContext(), stateSelectButton).apply {
+                BloodSugarState.entries.forEachIndexed { index, state ->
+                    menu.add(0, index, index, UiTextMapper.bgStateText(requireContext(), state))
+                }
+                setOnMenuItemClickListener { item ->
+                    selectedState = BloodSugarState.entries[item.itemId.coerceIn(0, BloodSugarState.entries.lastIndex)]
+                    refresh(selectedState)
+                    true
+                }
+                show()
             }
-
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
         }
+        refreshStateLabel()
 
         view.findViewById<View>(R.id.btn_bg_add).setOnClickListener {
             startActivity(Intent(requireContext(), AddBloodSugarActivity::class.java))
@@ -55,15 +62,19 @@ class BloodSugarTrackerFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (::stateSpinner.isInitialized) {
-            refresh(BloodSugarState.entries[stateSpinner.selectedItemPosition])
-        }
+        if (::stateLabel.isInitialized) refresh(selectedState)
     }
 
     private fun refresh(state: BloodSugarState) {
+        refreshStateLabel()
         val records = HealthRepository.get(requireContext()).db
             .getBloodSugarHistory(state, 500)
             .sortedBy { it.measuredAt }
         bgChart.setRecords(records)
+    }
+
+    private fun refreshStateLabel() {
+        stateLabel.text = UiTextMapper.bgStateText(requireContext(), selectedState)
+        stateSelectButton.requestLayout()
     }
 }

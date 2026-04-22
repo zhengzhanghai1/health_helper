@@ -15,14 +15,17 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="end"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/btn_bg_state_select"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
                 android:background="@drawable/bg_round_card"
                 android:backgroundTint="@android:color/white"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:minHeight="0dp"
                 android:minWidth="0dp"
@@ -31,22 +34,54 @@
                 android:paddingEnd="10dp"
                 app:backgroundTint="@null">
 
-                <Spinner
-                    android:id="@+id/sp_state_filter"
+                <TextView
+                    android:id="@+id/tv_bg_state_filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="0dp"
-                    android:minWidth="0dp"
-                    android:background="@android:color/transparent" />
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="center_vertical"
                     android:layout_marginStart="6dp"
                     android:contentDescription="@string/state"
                     android:src="@drawable/ic_filter_funnel" />
             </LinearLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btn_bg_add"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_round_card"
+                android:backgroundTint="@android:color/white"
+                android:contentDescription="@string/add_bg"
+                android:padding="4dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_add_custom"
+                app:backgroundTint="@null" />
+
+            <ImageButton
+                android:id="@+id/btn_bg_reminder"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_round_card"
+                android:backgroundTint="@android:color/white"
+                android:contentDescription="@string/add_reminder"
+                android:padding="4dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_alarm_custom"
+                app:backgroundTint="@null" />
         </LinearLayout>
 
         <LinearLayout
@@ -64,16 +99,6 @@
                 android:background="@android:color/transparent" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btn_bg_add"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_round_primary"
-            android:text="@string/add_bg"
-            android:textAllCaps="false"
-            android:textStyle="bold" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -87,14 +112,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/go_bg_history"
-                android:textAllCaps="false" />
-
-            <Button
-                android:id="@+id/btn_bg_reminder"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/add_reminder"
                 android:textAllCaps="false" />
         </LinearLayout>
 
