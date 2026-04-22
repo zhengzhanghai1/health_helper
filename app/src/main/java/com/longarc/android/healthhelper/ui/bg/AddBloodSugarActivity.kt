@@ -1,9 +1,11 @@
 package com.longarc.android.healthhelper.ui.bg
 
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.NumberPicker
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
@@ -12,6 +14,9 @@ import androidx.appcompat.app.AppCompatActivity
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.data.HealthRepository
 import com.longarc.android.healthhelper.model.BloodSugarState
+import com.longarc.android.healthhelper.model.BloodSugarType
+import com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+import com.longarc.android.healthhelper.ui.common.BloodSugarRangeTrackView
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.DateTimeUtils
 import com.longarc.android.healthhelper.util.HealthRules
@@ -31,11 +36,12 @@ class AddBloodSugarActivity : AppCompatActivity() {
         val tvValue = findViewById<TextView>(R.id.tv_bg_value)
         val tvType = findViewById<TextView>(R.id.tv_bg_type)
         val tvTime = findViewById<TextView>(R.id.tv_bg_time_value)
-        val npYear = findViewById<NumberPicker>(R.id.np_bg_year)
-        val npMonth = findViewById<NumberPicker>(R.id.np_bg_month)
-        val npDay = findViewById<NumberPicker>(R.id.np_bg_day)
-        val npHour = findViewById<NumberPicker>(R.id.np_bg_hour)
-        val npMinute = findViewById<NumberPicker>(R.id.np_bg_minute)
+        val trackView = findViewById<BloodSugarRangeTrackView>(R.id.view_bg_range_track)
+        val npYear = findViewById<CenterScalePickerView>(R.id.np_bg_year)
+        val npMonth = findViewById<CenterScalePickerView>(R.id.np_bg_month)
+        val npDay = findViewById<CenterScalePickerView>(R.id.np_bg_day)
+        val npHour = findViewById<CenterScalePickerView>(R.id.np_bg_hour)
+        val npMinute = findViewById<CenterScalePickerView>(R.id.np_bg_minute)
 
         val states = BloodSugarState.entries.filter { it != BloodSugarState.ALL }
         spinner.adapter = ArrayAdapter(
@@ -47,13 +53,41 @@ class AddBloodSugarActivity : AppCompatActivity() {
         bindInlineDatePicker(npYear, npMonth, npDay, npHour, npMinute, tvTime)
 
         fun valueFromSeek() = seek.progress / 10.0 + 2.0
+        fun thresholdsForState(state: BloodSugarState): Pair<Double, Double> {
+            return when (state) {
+                BloodSugarState.DURING_FASTING,
+                BloodSugarState.BEFORE_EATING -> 5.5 to 6.9
+
+                BloodSugarState.AFTER_EATING_1H -> 7.8 to 10.9
+                BloodSugarState.AFTER_EATING_2H -> 7.8 to 11.0
+
+                BloodSugarState.DEFAULT,
+                BloodSugarState.BEFORE_BEDTIME,
+                BloodSugarState.BEFORE_WORKOUT,
+                BloodSugarState.AFTER_WORKOUT,
+                BloodSugarState.ALL -> 7.8 to 11.0
+            }
+        }
 
         fun refresh() {
             val value = valueFromSeek()
             val state = states[spinner.selectedItemPosition]
             val type = HealthRules.classifyBloodSugar(value, state)
-            tvValue.text = String.format("%.1f %s", value, getString(R.string.mmol_l))
+            val (normalMax, elevatedMax) = thresholdsForState(state)
+            trackView.setThresholds(normalMax, elevatedMax)
+            val numberPart = String.format("%.1f", value)
+            val unitPart = getString(R.string.mmol_l)
+            val full = "$numberPart $unitPart"
+            tvValue.text = SpannableString(full).apply {
+                setSpan(
+                    RelativeSizeSpan(0.52f),
+                    full.length - unitPart.length,
+                    full.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
             tvType.text = UiTextMapper.bgTypeText(this, type)
+            tvType.setTextColor(colorForType(type))
         }
 
         spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
@@ -82,59 +116,66 @@ class AddBloodSugarActivity : AppCompatActivity() {
     }
 
     private fun bindInlineDatePicker(
-        npYear: NumberPicker,
-        npMonth: NumberPicker,
-        npDay: NumberPicker,
-        npHour: NumberPicker,
-        npMinute: NumberPicker,
+        npYear: CenterScalePickerView,
+        npMonth: CenterScalePickerView,
+        npDay: CenterScalePickerView,
+        npHour: CenterScalePickerView,
+        npMinute: CenterScalePickerView,
         tvTime: TextView
     ) {
         val c = Calendar.getInstance().apply { timeInMillis = selectedTime }
+        var updating = false
+        var dayMax = c.getActualMaximum(Calendar.DAY_OF_MONTH)
 
-        npYear.minValue = 2020
-        npYear.maxValue = 2099
-        npYear.value = c.get(Calendar.YEAR)
-        npMonth.minValue = 1
-        npMonth.maxValue = 12
-        npMonth.value = c.get(Calendar.MONTH) + 1
-        npHour.minValue = 0
-        npHour.maxValue = 23
-        npHour.value = c.get(Calendar.HOUR_OF_DAY)
-        npMinute.minValue = 0
-        npMinute.maxValue = 59
-        npMinute.value = c.get(Calendar.MINUTE)
-        npHour.setFormatter { String.format("%02d", it) }
-        npMinute.setFormatter { String.format("%02d", it) }
+        npYear.setRange(2020, 2099)
+        npYear.setValue(c.get(Calendar.YEAR))
+        npMonth.setRange(1, 12)
+        npMonth.setValue(c.get(Calendar.MONTH) + 1)
+        npHour.setRange(0, 23)
+        npHour.setValue(c.get(Calendar.HOUR_OF_DAY))
+        npMinute.setRange(0, 59)
+        npMinute.setValue(c.get(Calendar.MINUTE))
 
-        fun updateDayRange() {
+        fun updateDayRangeIfNeeded() {
             val maxDay = Calendar.getInstance().apply {
-                set(npYear.value, npMonth.value - 1, 1)
+                set(npYear.getValue(), npMonth.getValue() - 1, 1)
             }.getActualMaximum(Calendar.DAY_OF_MONTH)
-            val oldDay = npDay.value
-            npDay.minValue = 1
-            npDay.maxValue = maxDay
-            npDay.value = oldDay.coerceAtMost(maxDay)
+            if (maxDay == dayMax) return
+            dayMax = maxDay
+            val oldDay = npDay.getValue()
+            npDay.setRange(1, maxDay)
+            npDay.setValue(oldDay.coerceAtMost(maxDay))
         }
 
-        fun syncTime() {
-            updateDayRange()
-            c.set(npYear.value, npMonth.value - 1, npDay.value, npHour.value, npMinute.value, 0)
+        fun syncTime(ensureDayRange: Boolean) {
+            if (updating) return
+            updating = true
+            if (ensureDayRange) updateDayRangeIfNeeded()
+            c.set(npYear.getValue(), npMonth.getValue() - 1, npDay.getValue(), npHour.getValue(), npMinute.getValue(), 0)
             c.set(Calendar.MILLISECOND, 0)
             selectedTime = c.timeInMillis
             tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
+            updating = false
         }
 
-        npDay.minValue = 1
-        npDay.maxValue = c.getActualMaximum(Calendar.DAY_OF_MONTH)
-        npDay.value = c.get(Calendar.DAY_OF_MONTH)
+        npDay.setRange(1, dayMax)
+        npDay.setValue(c.get(Calendar.DAY_OF_MONTH))
 
-        val dateListener = NumberPicker.OnValueChangeListener { _, _, _ -> syncTime() }
-        npYear.setOnValueChangedListener(dateListener)
-        npMonth.setOnValueChangedListener(dateListener)
-        npDay.setOnValueChangedListener(dateListener)
-        npHour.setOnValueChangedListener(dateListener)
-        npMinute.setOnValueChangedListener(dateListener)
-        syncTime()
+        npYear.setOnValueChangedListener { syncTime(true) }
+        npMonth.setOnValueChangedListener { syncTime(true) }
+        npDay.setOnValueChangedListener { syncTime(false) }
+        npHour.setOnValueChangedListener { syncTime(false) }
+        npMinute.setOnValueChangedListener { syncTime(false) }
+        syncTime(true)
+    }
+
+    private fun colorForType(type: BloodSugarType): Int {
+        return when (type) {
+            BloodSugarType.HYPO -> getColor(R.color.type_low)
+            BloodSugarType.NORMAL -> getColor(R.color.type_normal)
+            BloodSugarType.ELEVATED -> getColor(R.color.type_high)
+            BloodSugarType.HYPER -> getColor(R.color.type_hyper)
+        }
     }
 
 }

@@ -1,109 +1,208 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_bg">
+    android:background="@color/surface_bg"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:layout_height="56dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp">
 
         <include layout="@layout/layout_top_bar" />
 
-        <Spinner
-            android:id="@+id/sp_bg_state"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
-
-        <TextView
-            android:id="@+id/tv_bg_value"
+        <Button
+            android:id="@+id/btn_save_bg"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textStyle="bold"
-            android:textSize="34sp"
-            android:text="4.0" />
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_round_primary"
+            android:minHeight="40dp"
+            android:minWidth="0dp"
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="6dp"
+            android:text="@string/save"
+            android:textAllCaps="false" />
+    </FrameLayout>
 
-        <SeekBar
-            android:id="@+id/seek_bg"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="140"
-            android:progress="40" />
-
-        <TextView
-            android:id="@+id/tv_bg_type"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textStyle="bold"
-            android:textSize="20sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/date_time"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_round_card"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:padding="8dp">
+            android:orientation="vertical"
+            android:padding="12dp">
 
-            <NumberPicker
-                android:id="@+id/np_bg_year"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <NumberPicker
-                android:id="@+id/np_bg_month"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <NumberPicker
-                android:id="@+id/np_bg_day"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <NumberPicker
-                android:id="@+id/np_bg_hour"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <NumberPicker
-                android:id="@+id/np_bg_minute"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tv_bg_time_value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/text_secondary" />
-
-        <Button
-            android:id="@+id/btn_save_bg"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_round_primary"
-            android:text="@string/save"
-            android:textAllCaps="false" />
+            android:background="@drawable/bg_round_card"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <Spinner
+                android:id="@+id/sp_bg_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_bg_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="4.0"
+                    android:textSize="34sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_bg_type"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="6dp">
+
+                <com.longarc.android.healthhelper.ui.common.BloodSugarRangeTrackView
+                    android:id="@+id/view_bg_range_track"
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center_vertical" />
+
+                <SeekBar
+                    android:id="@+id/seek_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:max="140"
+                    android:progress="40"
+                    android:progressDrawable="@android:color/transparent"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seek_thumb_round"
+                    android:thumbOffset="11dp" />
+            </FrameLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_round_card"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/date_time"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_bg_time_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+                    android:id="@+id/np_bg_year"
+                    android:layout_width="0dp"
+                    android:layout_height="170dp"
+                    android:layout_weight="1" />
+
+                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+                    android:id="@+id/np_bg_month"
+                    android:layout_width="0dp"
+                    android:layout_height="170dp"
+                    android:layout_weight="1" />
+
+                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+                    android:id="@+id/np_bg_day"
+                    android:layout_width="0dp"
+                    android:layout_height="170dp"
+                    android:layout_weight="1" />
+
+                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+                    android:id="@+id/np_bg_hour"
+                    android:layout_width="0dp"
+                    android:layout_height="170dp"
+                    android:layout_weight="1" />
+
+                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+                    android:id="@+id/np_bg_minute"
+                    android:layout_width="0dp"
+                    android:layout_height="170dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+        </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/layout_max_native_ad_slot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_round_card"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ad_recommend"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <FrameLayout
+            android:id="@+id/fl_max_native_ad_container"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_round_soft_green_alpha">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="@string/max_native_ad_placeholder"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+        </FrameLayout>
     </LinearLayout>
-</ScrollView>
+</LinearLayout>

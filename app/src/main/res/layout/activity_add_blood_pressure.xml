@@ -5,6 +5,32 @@
     android:background="@color/surface_bg"
     android:orientation="vertical">
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp">
+
+        <include layout="@layout/layout_top_bar" />
+
+        <Button
+            android:id="@+id/btn_save_bp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_round_primary"
+            android:minHeight="40dp"
+            android:minWidth="0dp"
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="6dp"
+            android:text="@string/save"
+            android:textAllCaps="false" />
+    </FrameLayout>
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -16,33 +42,9 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="56dp">
-
-                <include layout="@layout/layout_top_bar" />
-
-                <Button
-                    android:id="@+id/btn_save_bp"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_round_primary"
-                    android:minHeight="40dp"
-                    android:minWidth="0dp"
-                    android:paddingStart="16dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="6dp"
-                    android:text="@string/save"
-                    android:textAllCaps="false" />
-            </FrameLayout>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_round_card"
                 android:orientation="vertical"
                 android:padding="12dp">
