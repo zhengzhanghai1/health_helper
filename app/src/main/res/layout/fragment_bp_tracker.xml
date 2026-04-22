@@ -21,13 +21,14 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="end"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/btn_bp_date_range"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="34dp"
+                    android:layout_weight="1"
                     android:background="@drawable/bg_round_card"
                     android:backgroundTint="@android:color/white"
                     android:drawableEnd="@drawable/ic_filter_funnel"
@@ -41,6 +42,32 @@
                     android:textColor="@color/text_primary"
                     app:backgroundTint="@null"
                     android:textAllCaps="false" />
+
+                <ImageButton
+                    android:id="@+id/btn_bp_add"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_round_card"
+                    android:backgroundTint="@android:color/white"
+                    android:contentDescription="@string/add_bp"
+                    android:padding="4dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_add_custom"
+                    app:backgroundTint="@null" />
+
+                <ImageButton
+                    android:id="@+id/btn_bp_reminder"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_round_card"
+                    android:backgroundTint="@android:color/white"
+                    android:contentDescription="@string/add_reminder"
+                    android:padding="4dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_alarm_custom"
+                    app:backgroundTint="@null" />
             </LinearLayout>
         </LinearLayout>
 
@@ -117,16 +144,6 @@
                 android:background="@android:color/transparent" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btn_bp_add"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_round_primary"
-            android:text="@string/add_bp"
-            android:textAllCaps="false"
-            android:textStyle="bold" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -140,14 +157,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/go_bp_history"
-                android:textAllCaps="false" />
-
-            <Button
-                android:id="@+id/btn_bp_reminder"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/add_reminder"
                 android:textAllCaps="false" />
         </LinearLayout>
 
