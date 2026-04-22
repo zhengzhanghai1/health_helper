@@ -15,6 +15,9 @@ import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.DateTimeUtils
 
 class BloodPressureHistoryActivity : AppCompatActivity() {
+    private lateinit var adapter: SimpleTwoLineAdapter
+    private var records = emptyList<com.longarc.android.healthhelper.model.BloodPressureRecord>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_simple_list)
@@ -24,10 +27,11 @@ class BloodPressureHistoryActivity : AppCompatActivity() {
         val recycler = findViewById<RecyclerView>(R.id.recycler)
         recycler.layoutManager = LinearLayoutManager(this)
 
-        val list = HealthRepository.get(this).db.getBloodPressureHistory()
-        val adapter = SimpleTwoLineAdapter(list.map {
-            "${it.systolic}/${it.diastolic} ${getString(R.string.mmhg)}" to
-                "${UiTextMapper.bpTypeText(this, it.type)} · ${DateTimeUtils.formatDateTime(it.measuredAt)}"
+        adapter = SimpleTwoLineAdapter(emptyList(), onClick = { position ->
+            val record = records.getOrNull(position) ?: return@SimpleTwoLineAdapter
+            startActivity(Intent(this, BloodPressureDetailActivity::class.java).apply {
+                putExtra(BloodPressureDetailActivity.EXTRA_BP_ID, record.id)
+            })
         })
         recycler.adapter = adapter
 
@@ -39,4 +43,12 @@ class BloodPressureHistoryActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        records = HealthRepository.get(this).db.getBloodPressureHistory()
+        adapter.submit(records.map {
+            "${it.systolic}/${it.diastolic} ${getString(R.string.mmhg)}" to
+                "${UiTextMapper.bpTypeText(this, it.type)} · ${DateTimeUtils.formatDateTime(it.measuredAt)}"
+        })
+    }
 }

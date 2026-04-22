@@ -9,6 +9,7 @@ import com.longarc.android.healthhelper.R
 
 class SimpleTwoLineAdapter(
     private var items: List<Pair<String, String>>,
+    private val onClick: ((position: Int) -> Unit)? = null,
     private val onLongClick: ((position: Int) -> Unit)? = null
 ) : RecyclerView.Adapter<SimpleTwoLineAdapter.VH>() {
 
@@ -29,8 +30,12 @@ class SimpleTwoLineAdapter(
         val item = items[position]
         holder.line1.text = item.first
         holder.line2.text = item.second
+        holder.itemView.setOnClickListener {
+            onClick?.invoke(position)
+        }
         holder.itemView.setOnLongClickListener {
-            onLongClick?.invoke(position)
+            if (onLongClick == null) return@setOnLongClickListener false
+            onLongClick.invoke(position)
             true
         }
     }

@@ -145,6 +145,28 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         return getBloodPressureHistory(1).firstOrNull()
     }
 
+    fun getBloodPressureById(id: Long): BloodPressureRecord? {
+        val c = readableDatabase.rawQuery(
+            "SELECT id,systolic,diastolic,pulse,measured_at,type FROM blood_pressure_records WHERE id=? LIMIT 1",
+            arrayOf(id.toString())
+        )
+        return c.use {
+            if (!it.moveToFirst()) return@use null
+            BloodPressureRecord(
+                id = it.getLong(0),
+                systolic = it.getInt(1),
+                diastolic = it.getInt(2),
+                pulse = it.getInt(3),
+                measuredAt = it.getLong(4),
+                type = BloodPressureType.valueOf(it.getString(5))
+            )
+        }
+    }
+
+    fun deleteBloodPressure(id: Long) {
+        writableDatabase.delete("blood_pressure_records", "id=?", arrayOf(id.toString()))
+    }
+
     fun getBloodPressureStats(start: Long, end: Long): BloodPressureStats {
         val c = readableDatabase.rawQuery(
             """

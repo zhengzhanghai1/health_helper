@@ -49,8 +49,16 @@ class AddBloodPressureActivity : AppCompatActivity() {
         npDia.setOnValueChangedListener { refreshType() }
 
         findViewById<Button>(R.id.btn_save_bp).setOnClickListener {
-            HealthRepository.get(this).db.addBloodPressure(npSys.getValue(), npDia.getValue(), npPulse.getValue(), selectedTime)
+            val id = HealthRepository.get(this).db.addBloodPressure(
+                npSys.getValue(),
+                npDia.getValue(),
+                npPulse.getValue(),
+                selectedTime
+            )
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show()
+            startActivity(android.content.Intent(this, BloodPressureDetailActivity::class.java).apply {
+                putExtra(BloodPressureDetailActivity.EXTRA_BP_ID, id)
+            })
             finish()
         }
     }
