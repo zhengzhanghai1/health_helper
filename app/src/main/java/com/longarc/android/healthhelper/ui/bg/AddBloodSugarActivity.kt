@@ -105,12 +105,15 @@ class AddBloodSugarActivity : AppCompatActivity() {
         refresh()
 
         findViewById<Button>(R.id.btn_save_bg).setOnClickListener {
-            HealthRepository.get(this).db.addBloodSugar(
+            val id = HealthRepository.get(this).db.addBloodSugar(
                 valueMmolL = valueFromSeek(),
                 state = states[spinner.selectedItemPosition],
                 measuredAt = selectedTime
             )
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show()
+            startActivity(android.content.Intent(this, BloodSugarDetailActivity::class.java).apply {
+                putExtra(BloodSugarDetailActivity.EXTRA_BG_ID, id)
+            })
             finish()
         }
     }

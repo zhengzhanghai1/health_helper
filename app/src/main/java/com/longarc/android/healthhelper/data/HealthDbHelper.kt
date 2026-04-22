@@ -260,6 +260,27 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         return getBloodSugarHistory(state, 1).firstOrNull()
     }
 
+    fun getBloodSugarById(id: Long): BloodSugarRecord? {
+        val c = readableDatabase.rawQuery(
+            "SELECT id,value_mmol_l,state,measured_at,type FROM blood_sugar_records WHERE id=? LIMIT 1",
+            arrayOf(id.toString())
+        )
+        return c.use {
+            if (!it.moveToFirst()) return@use null
+            BloodSugarRecord(
+                id = it.getLong(0),
+                valueMmolL = it.getDouble(1),
+                state = BloodSugarState.valueOf(it.getString(2)),
+                measuredAt = it.getLong(3),
+                type = BloodSugarType.valueOf(it.getString(4))
+            )
+        }
+    }
+
+    fun deleteBloodSugar(id: Long) {
+        writableDatabase.delete("blood_sugar_records", "id=?", arrayOf(id.toString()))
+    }
+
     fun getBloodSugarStats(state: BloodSugarState = BloodSugarState.ALL): BloodSugarStats {
         val baseWhere = if (state == BloodSugarState.ALL) "" else "WHERE state='${state.name}'"
         val latest = getLatestBloodSugar(state)?.valueMmolL ?: 0.0

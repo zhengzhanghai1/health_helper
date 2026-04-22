@@ -22,6 +22,7 @@
         <activity android:name=".ui.settings.PrivacyPolicyActivity" />
         <activity android:name=".ui.language.LanguageActivity" />
         <activity android:name=".ui.reminder.ReminderListActivity" />
+        <activity android:name=".ui.bg.BloodSugarDetailActivity" />
         <activity android:name=".ui.bg.BloodSugarOverviewActivity" />
         <activity android:name=".ui.bg.BloodSugarHistoryActivity" />
         <activity android:name=".ui.bg.AddBloodSugarActivity" />

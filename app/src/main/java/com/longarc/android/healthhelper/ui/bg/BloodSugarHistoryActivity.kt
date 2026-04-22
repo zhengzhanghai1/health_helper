@@ -16,6 +16,9 @@ import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.DateTimeUtils
 
 class BloodSugarHistoryActivity : AppCompatActivity() {
+    private lateinit var adapter: SimpleTwoLineAdapter
+    private var records = emptyList<com.longarc.android.healthhelper.model.BloodSugarRecord>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_simple_list)
@@ -25,11 +28,13 @@ class BloodSugarHistoryActivity : AppCompatActivity() {
         val recycler = findViewById<RecyclerView>(R.id.recycler)
         recycler.layoutManager = LinearLayoutManager(this)
 
-        val records = HealthRepository.get(this).db.getBloodSugarHistory(BloodSugarState.ALL)
-        recycler.adapter = SimpleTwoLineAdapter(records.map {
-            "${"%.1f".format(it.valueMmolL)} ${getString(R.string.mmol_l)}" to
-                "${UiTextMapper.bgTypeText(this, it.type)} · ${UiTextMapper.bgStateText(this, it.state)} · ${DateTimeUtils.formatDateTime(it.measuredAt)}"
+        adapter = SimpleTwoLineAdapter(emptyList(), onClick = { position ->
+            val record = records.getOrNull(position) ?: return@SimpleTwoLineAdapter
+            startActivity(Intent(this, BloodSugarDetailActivity::class.java).apply {
+                putExtra(BloodSugarDetailActivity.EXTRA_BG_ID, record.id)
+            })
         })
+        recycler.adapter = adapter
 
         val button = findViewById<Button>(R.id.btn_primary)
         button.visibility = View.VISIBLE
@@ -37,6 +42,15 @@ class BloodSugarHistoryActivity : AppCompatActivity() {
         button.setOnClickListener {
             startActivity(Intent(this, AddBloodSugarActivity::class.java))
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        records = HealthRepository.get(this).db.getBloodSugarHistory(BloodSugarState.ALL)
+        adapter.submit(records.map {
+            "${"%.1f".format(it.valueMmolL)} ${getString(R.string.mmol_l)}" to
+                "${UiTextMapper.bgTypeText(this, it.type)} · ${UiTextMapper.bgStateText(this, it.state)} · ${DateTimeUtils.formatDateTime(it.measuredAt)}"
+        })
     }
 
 }
