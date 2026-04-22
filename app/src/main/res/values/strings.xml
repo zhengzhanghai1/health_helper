@@ -121,4 +121,6 @@
     <string name="friday_short">Fri</string>
     <string name="saturday_short">Sat</string>
     <string name="sunday_short">Sun</string>
+    <string name="ad_recommend">Recommended</string>
+    <string name="max_native_ad_placeholder">MAX Native Ad Slot</string>
 </resources>

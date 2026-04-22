@@ -1,10 +1,9 @@
 package com.longarc.android.healthhelper.ui.bg
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.NumberPicker
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
@@ -32,6 +31,11 @@ class AddBloodSugarActivity : AppCompatActivity() {
         val tvValue = findViewById<TextView>(R.id.tv_bg_value)
         val tvType = findViewById<TextView>(R.id.tv_bg_type)
         val tvTime = findViewById<TextView>(R.id.tv_bg_time_value)
+        val npYear = findViewById<NumberPicker>(R.id.np_bg_year)
+        val npMonth = findViewById<NumberPicker>(R.id.np_bg_month)
+        val npDay = findViewById<NumberPicker>(R.id.np_bg_day)
+        val npHour = findViewById<NumberPicker>(R.id.np_bg_hour)
+        val npMinute = findViewById<NumberPicker>(R.id.np_bg_minute)
 
         val states = BloodSugarState.entries.filter { it != BloodSugarState.ALL }
         spinner.adapter = ArrayAdapter(
@@ -40,6 +44,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
             states.map { UiTextMapper.bgStateText(this, it) }
         )
         tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
+        bindInlineDatePicker(npYear, npMonth, npDay, npHour, npMinute, tvTime)
 
         fun valueFromSeek() = seek.progress / 10.0 + 2.0
 
@@ -65,13 +70,6 @@ class AddBloodSugarActivity : AppCompatActivity() {
         })
         refresh()
 
-        findViewById<Button>(R.id.btn_pick_bg_time).setOnClickListener {
-            pickDateTime {
-                selectedTime = it
-                tvTime.text = DateTimeUtils.formatDateTime(it)
-            }
-        }
-
         findViewById<Button>(R.id.btn_save_bg).setOnClickListener {
             HealthRepository.get(this).db.addBloodSugar(
                 valueMmolL = valueFromSeek(),
@@ -83,14 +81,60 @@ class AddBloodSugarActivity : AppCompatActivity() {
         }
     }
 
-    private fun pickDateTime(onPicked: (Long) -> Unit) {
+    private fun bindInlineDatePicker(
+        npYear: NumberPicker,
+        npMonth: NumberPicker,
+        npDay: NumberPicker,
+        npHour: NumberPicker,
+        npMinute: NumberPicker,
+        tvTime: TextView
+    ) {
         val c = Calendar.getInstance().apply { timeInMillis = selectedTime }
-        DatePickerDialog(this, { _, y, m, d ->
-            TimePickerDialog(this, { _, hour, minute ->
-                c.set(y, m, d, hour, minute)
-                onPicked(c.timeInMillis)
-            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+
+        npYear.minValue = 2020
+        npYear.maxValue = 2099
+        npYear.value = c.get(Calendar.YEAR)
+        npMonth.minValue = 1
+        npMonth.maxValue = 12
+        npMonth.value = c.get(Calendar.MONTH) + 1
+        npHour.minValue = 0
+        npHour.maxValue = 23
+        npHour.value = c.get(Calendar.HOUR_OF_DAY)
+        npMinute.minValue = 0
+        npMinute.maxValue = 59
+        npMinute.value = c.get(Calendar.MINUTE)
+        npHour.setFormatter { String.format("%02d", it) }
+        npMinute.setFormatter { String.format("%02d", it) }
+
+        fun updateDayRange() {
+            val maxDay = Calendar.getInstance().apply {
+                set(npYear.value, npMonth.value - 1, 1)
+            }.getActualMaximum(Calendar.DAY_OF_MONTH)
+            val oldDay = npDay.value
+            npDay.minValue = 1
+            npDay.maxValue = maxDay
+            npDay.value = oldDay.coerceAtMost(maxDay)
+        }
+
+        fun syncTime() {
+            updateDayRange()
+            c.set(npYear.value, npMonth.value - 1, npDay.value, npHour.value, npMinute.value, 0)
+            c.set(Calendar.MILLISECOND, 0)
+            selectedTime = c.timeInMillis
+            tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
+        }
+
+        npDay.minValue = 1
+        npDay.maxValue = c.getActualMaximum(Calendar.DAY_OF_MONTH)
+        npDay.value = c.get(Calendar.DAY_OF_MONTH)
+
+        val dateListener = NumberPicker.OnValueChangeListener { _, _, _ -> syncTime() }
+        npYear.setOnValueChangedListener(dateListener)
+        npMonth.setOnValueChangedListener(dateListener)
+        npDay.setOnValueChangedListener(dateListener)
+        npHour.setOnValueChangedListener(dateListener)
+        npMinute.setOnValueChangedListener(dateListener)
+        syncTime()
     }
 
 }

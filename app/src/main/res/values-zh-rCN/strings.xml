@@ -115,4 +115,6 @@
     <string name="friday_short">五</string>
     <string name="saturday_short">六</string>
     <string name="sunday_short">日</string>
+    <string name="ad_recommend">推荐</string>
+    <string name="max_native_ad_placeholder">MAX 原生广告位</string>
 </resources>
