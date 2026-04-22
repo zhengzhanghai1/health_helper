@@ -25,6 +25,8 @@
         <activity android:name=".ui.bg.BloodSugarOverviewActivity" />
         <activity android:name=".ui.bg.BloodSugarHistoryActivity" />
         <activity android:name=".ui.bg.AddBloodSugarActivity" />
+        <activity android:name=".ui.bg.HomeBloodSugarTrackerActivity" />
+        <activity android:name=".ui.bp.HomeBloodPressureTrackerActivity" />
         <activity android:name=".ui.bp.BloodPressureOverviewActivity" />
         <activity android:name=".ui.bp.BloodPressureHistoryActivity" />
         <activity android:name=".ui.bp.AddBloodPressureActivity" />

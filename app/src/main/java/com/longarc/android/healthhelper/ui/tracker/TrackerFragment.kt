@@ -10,6 +10,8 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.longarc.android.healthhelper.R
 
 class TrackerFragment : Fragment() {
+    private val initialTab by lazy { arguments?.getInt(ARG_INITIAL_TAB, 0)?.coerceIn(0, 1) ?: 0 }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -33,5 +35,19 @@ class TrackerFragment : Fragment() {
         TabLayoutMediator(tabs, pager) { tab, position ->
             tab.text = if (position == 0) getString(R.string.bp_tab) else getString(R.string.bg_tab)
         }.attach()
+
+        pager.setCurrentItem(initialTab, false)
+    }
+
+    companion object {
+        private const val ARG_INITIAL_TAB = "arg_initial_tab"
+
+        fun newInstance(initialTab: Int): TrackerFragment {
+            return TrackerFragment().apply {
+                arguments = Bundle().apply {
+                    putInt(ARG_INITIAL_TAB, initialTab)
+                }
+            }
+        }
     }
 }

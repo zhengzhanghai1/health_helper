@@ -14,8 +14,8 @@ import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.data.HealthRepository
 import com.longarc.android.healthhelper.model.BloodPressureType
 import com.longarc.android.healthhelper.model.BloodSugarType
-import com.longarc.android.healthhelper.ui.bg.AddBloodSugarActivity
-import com.longarc.android.healthhelper.ui.bp.AddBloodPressureActivity
+import com.longarc.android.healthhelper.ui.bg.HomeBloodSugarTrackerActivity
+import com.longarc.android.healthhelper.ui.bp.HomeBloodPressureTrackerActivity
 import com.longarc.android.healthhelper.ui.heart.HeartRateHistoryActivity
 import com.longarc.android.healthhelper.ui.heart.HeartRateMeasureActivity
 
@@ -46,10 +46,10 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), HeartRateHistoryActivity::class.java))
         }
         view.findViewById<View>(R.id.btn_go_bp).setOnClickListener {
-            startActivity(Intent(requireContext(), AddBloodPressureActivity::class.java))
+            startActivity(Intent(requireContext(), HomeBloodPressureTrackerActivity::class.java))
         }
         view.findViewById<View>(R.id.btn_go_bg).setOnClickListener {
-            startActivity(Intent(requireContext(), AddBloodSugarActivity::class.java))
+            startActivity(Intent(requireContext(), HomeBloodSugarTrackerActivity::class.java))
         }
     }
 

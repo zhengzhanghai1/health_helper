@@ -11,6 +11,8 @@ import com.longarc.android.healthhelper.ui.tracker.TrackerFragment
 import com.longarc.android.healthhelper.util.LocaleManager
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var bottomNav: BottomNavigationView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
@@ -18,7 +20,7 @@ class MainActivity : AppCompatActivity() {
 
         HealthRepository.get(this).db.seedIfEmpty()
 
-        val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_nav)
+        bottomNav = findViewById(R.id.bottom_nav)
         if (savedInstanceState == null) {
             switchFragment(HomeFragment())
         }
@@ -30,6 +32,14 @@ class MainActivity : AppCompatActivity() {
             }
             true
         }
+    }
+
+    fun openTracker(tabIndex: Int) {
+        val targetTab = tabIndex.coerceIn(0, 1)
+        if (bottomNav.selectedItemId != R.id.nav_tracker) {
+            bottomNav.selectedItemId = R.id.nav_tracker
+        }
+        switchFragment(TrackerFragment.newInstance(targetTab))
     }
 
     private fun switchFragment(fragment: Fragment) {
