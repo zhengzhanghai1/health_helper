@@ -45,7 +45,9 @@ class LanguageActivity : AppCompatActivity() {
             LangItem("zh-TW", getString(R.string.lang_zh_tw))
         )
 
-        recycler.adapter = LanguageAdapter(languages) {
+        // 业务逻辑：进入页面默认选中当前生效语言，避免用户无法直观看到当前语言状态。
+        val currentTag = LocaleManager.getSavedLocaleTag(this)
+        recycler.adapter = LanguageAdapter(languages, currentTag) {
             LocaleManager.setLocale(this, it)
             recreate()
         }
