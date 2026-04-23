@@ -18,6 +18,7 @@ class BloodPressureDetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bp_detail)
+        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
 
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.detail)
         findViewById<View>(R.id.btn_top_back).setOnClickListener { finish() }

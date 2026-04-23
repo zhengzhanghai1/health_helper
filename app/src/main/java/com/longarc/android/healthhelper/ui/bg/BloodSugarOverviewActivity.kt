@@ -25,6 +25,7 @@ class BloodSugarOverviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bg_overview)
+        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_sugar)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 
