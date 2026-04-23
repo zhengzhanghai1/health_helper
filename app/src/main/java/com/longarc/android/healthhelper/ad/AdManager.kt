@@ -181,12 +181,31 @@ object AdManager {
         activity: Activity,
         adUnitId: String,
         container: ViewGroup,
+        autoLoad: Boolean = true,
         callback: MrecAdController.Callback? = null
     ): MrecAdController {
         mrecMap.remove(adUnitId)?.destroy()
         return MrecAdController(activity, adUnitId, container, callback).also {
             mrecMap[adUnitId] = it
+            if (autoLoad) it.load()
         }
+    }
+
+    /**
+     * 释放某个 MREC Controller，并从缓存中移除。
+     */
+    fun releaseMrec(controller: MrecAdController?) {
+        if (controller == null) return
+        val target = mrecMap.entries.firstOrNull { it.value === controller } ?: return
+        target.value.destroy()
+        mrecMap.remove(target.key)
+    }
+
+    /**
+     * 按 adUnitId 释放 MREC Controller。
+     */
+    fun releaseMrec(adUnitId: String) {
+        mrecMap.remove(adUnitId)?.destroy()
     }
 
     // --- Native ---
@@ -195,12 +214,31 @@ object AdManager {
         adUnitId: String,
         container: ViewGroup,
         binder: MaxNativeAdViewBinder,
+        autoLoad: Boolean = true,
         callback: NativeAdController.Callback? = null
     ): NativeAdController {
         nativeMap.remove(adUnitId)?.destroy()
         return NativeAdController(activity, adUnitId, container, binder, callback).also {
             nativeMap[adUnitId] = it
+            if (autoLoad) it.load()
         }
+    }
+
+    /**
+     * 释放某个 Native Controller，并从缓存中移除。
+     */
+    fun releaseNative(controller: NativeAdController?) {
+        if (controller == null) return
+        val target = nativeMap.entries.firstOrNull { it.value === controller } ?: return
+        target.value.destroy()
+        nativeMap.remove(target.key)
+    }
+
+    /**
+     * 按 adUnitId 释放 Native Controller。
+     */
+    fun releaseNative(adUnitId: String) {
+        nativeMap.remove(adUnitId)?.destroy()
     }
 
     /**
