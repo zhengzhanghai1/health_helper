@@ -41,6 +41,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
         val tvTime = findViewById<TextView>(R.id.tv_bg_time_value)
         val trackView = findViewById<BloodSugarRangeTrackView>(R.id.view_bg_range_track)
 
+        // 下拉状态只提供可录入状态，不包含“ALL”筛选项。
         val states = BloodSugarState.entries.filter { it != BloodSugarState.ALL }
         spinner.adapter = ArrayAdapter(
             this,
@@ -54,6 +55,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
 
         fun valueFromSeek() = seek.progress / 10.0 + 2.0
         fun thresholdsForState(state: BloodSugarState): Pair<Double, Double> {
+            // 不同测量状态使用不同阈值区间，按国际常见区间分类。
             return when (state) {
                 BloodSugarState.DURING_FASTING,
                 BloodSugarState.BEFORE_EATING -> 5.5 to 6.9
@@ -70,6 +72,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
         }
 
         fun refresh() {
+            // 每次滑动或切状态时，实时刷新数值、类型和区间色带。
             val value = valueFromSeek()
             val state = states[spinner.selectedItemPosition]
             val type = HealthRules.classifyBloodSugar(value, state)
@@ -105,6 +108,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
         refresh()
 
         findViewById<Button>(R.id.btn_save_bg).setOnClickListener {
+            // 保存后跳转详情，直接查看该条记录完整信息。
             val id = HealthRepository.get(this).db.addBloodSugar(
                 valueMmolL = valueFromSeek(),
                 state = states[spinner.selectedItemPosition],
@@ -119,6 +123,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
     }
 
     private fun showTimePickerDialog(tvTime: TextView) {
+        // 复用统一时间滚轮弹窗，保证血压/血糖录入体验一致。
         val content = LayoutInflater.from(this).inflate(R.layout.dialog_bp_time_picker, null)
         val npYear = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_year)
         val npMonth = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_month)
@@ -163,6 +168,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
         npMinute: CenterScalePickerView,
         onTimeChanged: (Long) -> Unit
     ) {
+        // 初始化滚轮到“当前选择时间”，避免用户再次手动对齐。
         val c = Calendar.getInstance().apply { timeInMillis = selectedTime }
         var updating = false
         var dayMax = c.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -177,6 +183,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
         npMinute.setValue(c.get(Calendar.MINUTE))
 
         fun updateDayRangeIfNeeded() {
+            // 月份或年份变化时，同步修正“日”列的可选范围。
             val maxDay = Calendar.getInstance().apply {
                 set(npYear.getValue(), npMonth.getValue() - 1, 1)
             }.getActualMaximum(Calendar.DAY_OF_MONTH)

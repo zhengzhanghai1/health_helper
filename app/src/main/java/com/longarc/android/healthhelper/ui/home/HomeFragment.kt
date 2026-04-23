@@ -39,6 +39,7 @@ class HomeFragment : Fragment() {
         hrLatestView = view.findViewById(R.id.tv_home_hr_latest)
         heartAnimView = view.findViewById(R.id.iv_home_heart_anim)
 
+        // 首页入口：分别跳转到测量、历史、血压追踪和血糖追踪页面。
         view.findViewById<View>(R.id.btn_measure_heart).setOnClickListener {
             startActivity(Intent(requireContext(), HeartRateMeasureActivity::class.java))
         }
@@ -67,6 +68,7 @@ class HomeFragment : Fragment() {
     private fun refreshLatestRecords() {
         val db = HealthRepository.get(requireContext()).db
 
+        // 读取最近血压并按类型映射颜色，快速体现风险级别。
         val latestBp = db.getLatestBloodPressure()
         if (latestBp == null) {
             bpValueView?.text = "--/-- ${getString(R.string.mmhg)}"
@@ -82,6 +84,7 @@ class HomeFragment : Fragment() {
             bpValueView?.setTextColor(ContextCompat.getColor(requireContext(), bpColor))
         }
 
+        // 读取最近血糖并按类型映射颜色。
         val latestBg = db.getLatestBloodSugar()
         if (latestBg == null) {
             bgValueView?.text = "-- ${getString(R.string.mmol_l)}"
@@ -97,6 +100,7 @@ class HomeFragment : Fragment() {
             bgValueView?.setTextColor(ContextCompat.getColor(requireContext(), bgColor))
         }
 
+        // 心率区域只展示最近一次值，作为首页摘要信息。
         val latestHr = db.getLatestHeartRate()
         hrLatestView?.text = if (latestHr == null) {
             "${getString(R.string.latest_record)}: -- ${getString(R.string.bpm)}"
@@ -106,6 +110,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun startCardAnimations() {
+        // 心形持续心跳动效，强化“可测量”感知。
         val heartAnimation = AnimationUtils.loadAnimation(requireContext(), R.anim.heart_beat)
         heartAnimView?.startAnimation(heartAnimation)
     }

@@ -35,6 +35,7 @@ class BloodSugarTrackerFragment : Fragment() {
         bgChart = view.findViewById(R.id.view_bg_chart)
 
         stateSelectButton.setOnClickListener {
+            // 状态筛选弹出菜单：切换后立即刷新图表数据。
             PopupMenu(requireContext(), stateSelectButton).apply {
                 BloodSugarState.entries.forEachIndexed { index, state ->
                     menu.add(0, index, index, UiTextMapper.bgStateText(requireContext(), state))
@@ -67,6 +68,7 @@ class BloodSugarTrackerFragment : Fragment() {
 
     private fun refresh(state: BloodSugarState) {
         refreshStateLabel()
+        // 图表展示当前状态下全部历史，按时间升序绘制趋势。
         val records = HealthRepository.get(requireContext()).db
             .getBloodSugarHistory(state, 500)
             .sortedBy { it.measuredAt }
@@ -74,6 +76,7 @@ class BloodSugarTrackerFragment : Fragment() {
     }
 
     private fun refreshStateLabel() {
+        // 文案变化后请求重布局，保证按钮宽度随内容自适应。
         stateLabel.text = UiTextMapper.bgStateText(requireContext(), selectedState)
         stateSelectButton.requestLayout()
     }

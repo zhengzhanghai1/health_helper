@@ -17,9 +17,11 @@ import com.longarc.android.healthhelper.model.RecordKind
 import com.longarc.android.healthhelper.model.Reminder
 import com.longarc.android.healthhelper.util.HealthRules
 
+// 本地数据层：负责建表、增删改查和统计查询。
 class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
+        // 首次安装建表：心率、血压、血糖和提醒。
         db.execSQL(
             """
             CREATE TABLE heart_rate_records (
@@ -67,6 +69,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // 当前版本使用重建表策略，适合本地轻量健康记录场景。
         db.execSQL("DROP TABLE IF EXISTS heart_rate_records")
         db.execSQL("DROP TABLE IF EXISTS blood_pressure_records")
         db.execSQL("DROP TABLE IF EXISTS blood_sugar_records")
@@ -107,6 +110,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun addBloodPressure(systolic: Int, diastolic: Int, pulse: Int, measuredAt: Long): Long {
+        // 保存时固化血压类型，后续历史页和图表可直接使用。
         val type = HealthRules.classifyBloodPressure(systolic, diastolic)
         val values = ContentValues().apply {
             put("systolic", systolic)
@@ -168,6 +172,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun getBloodPressureStats(start: Long, end: Long): BloodPressureStats {
+        // 统计在 SQL 层一次聚合完成，减少内存遍历。
         val c = readableDatabase.rawQuery(
             """
             SELECT
@@ -198,6 +203,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun getBloodPressureTypeCounts(start: Long, end: Long): Map<BloodPressureType, Int> {
+        // 先补齐全部类型为 0，避免图表缺项。
         val counts = mutableMapOf<BloodPressureType, Int>().apply {
             BloodPressureType.entries.forEach { put(it, 0) }
         }
@@ -219,6 +225,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun addBloodSugar(valueMmolL: Double, state: BloodSugarState, measuredAt: Long): Long {
+        // 血糖类型依赖测量状态，入库时一并计算更稳定。
         val type = HealthRules.classifyBloodSugar(valueMmolL, state)
         val values = ContentValues().apply {
             put("value_mmol_l", valueMmolL)
@@ -230,6 +237,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun getBloodSugarHistory(state: BloodSugarState = BloodSugarState.ALL, limit: Int = 200): List<BloodSugarRecord> {
+        // ALL 表示不过滤状态，其它状态走 WHERE 精确筛选。
         val (sql, args) = if (state == BloodSugarState.ALL) {
             "SELECT id,value_mmol_l,state,measured_at,type FROM blood_sugar_records ORDER BY measured_at DESC LIMIT ?" to
                 arrayOf(limit.toString())
@@ -282,6 +290,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun getBloodSugarStats(state: BloodSugarState = BloodSugarState.ALL): BloodSugarStats {
+        // 汇总“当前状态”下的最新值、3日均值、总均值和总条数。
         val baseWhere = if (state == BloodSugarState.ALL) "" else "WHERE state='${state.name}'"
         val latest = getLatestBloodSugar(state)?.valueMmolL ?: 0.0
         val c = readableDatabase.rawQuery(
@@ -319,6 +328,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun getBloodSugarTypeCounts(state: BloodSugarState = BloodSugarState.ALL): Map<BloodSugarType, Int> {
+        // 统计血糖类型分布，用于环形统计图。
         val counts = mutableMapOf<BloodSugarType, Int>().apply {
             BloodSugarType.entries.forEach { put(it, 0) }
         }
@@ -339,6 +349,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun addReminder(kind: RecordKind, hour: Int, minute: Int, weekdaysMask: Int, enabled: Boolean = true): Long {
+        // 新建提醒默认启用，减少用户额外一步操作。
         val values = ContentValues().apply {
             put("kind", kind.name)
             put("hour", hour)
@@ -375,6 +386,7 @@ class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     fun seedIfEmpty() {
+        // 仅在全新安装无数据时写入演示数据，方便首次体验。
         if (getBloodPressureHistory(1).isNotEmpty() || getBloodSugarHistory(limit = 1).isNotEmpty()) return
 
         val now = System.currentTimeMillis()

@@ -47,11 +47,13 @@ class HeartRateMeasureActivity : AppCompatActivity() {
 
             val elapsed = System.currentTimeMillis() - startMillis
             if (elapsed < waitingFingerMs) {
+                // 先给用户预留“放手指”阶段，避免一进页面就开始误测。
                 tvHint.text = getString(R.string.hr_no_finger)
                 tvStatus.text = getString(R.string.hr_waiting_finger)
                 progressBar.progress = 0
                 tvProgress.text = "0%"
             } else {
+                // 进入测量阶段：刷新模拟实时心率并推进进度条。
                 tvHint.text = getString(R.string.hr_finger_detected)
                 tvStatus.text = getString(R.string.hr_measuring)
 
@@ -65,6 +67,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
                 tvProgress.text = "$progress%"
 
                 if (progress >= 100) {
+                    // 进度完成后自动保存并跳转报告页。
                     onMeasurementDone()
                     return
                 }
@@ -114,6 +117,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         detecting = true
         startMillis = System.currentTimeMillis()
 
+        // 启动摄像头与闪光灯，随后按固定频率刷新测量 UI。
         openCameraAndFlash()
         uiHandler.post(ticker)
     }
@@ -134,6 +138,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         closeCamera()
 
         val measuredAt = System.currentTimeMillis()
+        // 完成后立即落库，历史页和报告页可直接复用同一条数据。
         HealthRepository.get(this).db.addHeartRate(currentBpm, measuredAt)
 
         startActivity(
@@ -147,6 +152,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
     private fun openCameraAndFlash() {
         val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
         if (cameraId == null) {
+            // 优先选择可开闪光灯的后置相机，提高可测性。
             cameraId = manager.cameraIdList.firstOrNull { id ->
                 manager.getCameraCharacteristics(id)
                     .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
@@ -179,6 +185,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
                 }
             }, cameraHandler)
         } catch (_: Exception) {
+            // 某些机型无法完整打开相机时，仍尝试直接开闪光灯。
             enableTorch(true)
         }
     }

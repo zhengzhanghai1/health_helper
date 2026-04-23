@@ -24,6 +24,7 @@ import java.util.TimeZone
 import kotlin.math.roundToInt
 
 class BloodPressureTrackerFragment : Fragment() {
+    // 摘要区四种模式：最近一次、最高、最低、均值。
     private enum class SummaryMode { LATEST, HIGHEST, LOWEST, AVERAGE }
 
     private val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
@@ -101,6 +102,7 @@ class BloodPressureTrackerFragment : Fragment() {
         ensureRangeValid()
         refreshRangeDateText(view)
 
+        // 页面所有展示都受当前时间范围约束。
         val rangeRecords = getRangeRecords()
         renderSummary(view, rangeRecords)
 
@@ -129,11 +131,13 @@ class BloodPressureTrackerFragment : Fragment() {
 
         when (mode) {
             SummaryMode.LATEST -> {
+                // 最近一次：按测量时间倒序取最新。
                 val record = rangeRecords.maxByOrNull { it.measuredAt }!!
                 valueView.text = "${record.systolic}/${record.diastolic} ${getString(R.string.mmhg)}"
                 typeView.text = UiTextMapper.bpTypeText(requireContext(), record.type)
             }
             SummaryMode.HIGHEST -> {
+                // 最高：优先比较收缩压，收缩压相同再比较舒张压。
                 val record = rangeRecords.maxWithOrNull(
                     compareBy<com.longarc.android.healthhelper.model.BloodPressureRecord> { it.systolic }
                         .thenBy { it.diastolic }
@@ -142,6 +146,7 @@ class BloodPressureTrackerFragment : Fragment() {
                 typeView.text = UiTextMapper.bpTypeText(requireContext(), record.type)
             }
             SummaryMode.LOWEST -> {
+                // 最低：优先比较收缩压，收缩压相同再比较舒张压。
                 val record = rangeRecords.minWithOrNull(
                     compareBy<com.longarc.android.healthhelper.model.BloodPressureRecord> { it.systolic }
                         .thenBy { it.diastolic }
@@ -150,6 +155,7 @@ class BloodPressureTrackerFragment : Fragment() {
                 typeView.text = UiTextMapper.bpTypeText(requireContext(), record.type)
             }
             SummaryMode.AVERAGE -> {
+                // 均值：按区间内全部记录平均后再反推血压类型。
                 val avgSystolic = rangeRecords.map { it.systolic }.average().roundToInt()
                 val avgDiastolic = rangeRecords.map { it.diastolic }.average().roundToInt()
                 val avgType = HealthRules.classifyBloodPressure(avgSystolic, avgDiastolic)
@@ -165,6 +171,7 @@ class BloodPressureTrackerFragment : Fragment() {
             .filter { it.measuredAt in startCal.timeInMillis..endCal.timeInMillis }
 
     private fun showDateRangePicker(view: View) {
+        // 使用系统日期区间选择器，一次确认开始和结束日期。
         val picker = MaterialDatePicker.Builder.dateRangePicker()
             .setTitleText(getString(R.string.choose_time_range))
             .setSelection(androidx.core.util.Pair(startCal.timeInMillis, endCal.timeInMillis))
@@ -181,6 +188,7 @@ class BloodPressureTrackerFragment : Fragment() {
     }
 
     private fun applyUtcDateToLocalCalendar(utcMillis: Long, target: Calendar, endOfDay: Boolean) {
+        // DatePicker 返回 UTC 时间戳，这里转换为本地日历边界时间。
         val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMillis }
         target.set(Calendar.YEAR, utcCal.get(Calendar.YEAR))
         target.set(Calendar.MONTH, utcCal.get(Calendar.MONTH))

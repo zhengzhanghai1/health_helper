@@ -20,14 +20,17 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // 应用入口初始化：准备用户ID和演示数据。
         UserManager.userId(this)
         HealthRepository.get(this).db.seedIfEmpty()
 
         bottomNav = findViewById(R.id.bottom_nav)
         if (savedInstanceState == null) {
+            // 首次进入默认展示首页。
             switchFragment(HomeFragment())
         }
         bottomNav.setOnItemSelectedListener {
+            // 底部导航驱动三大主页面切换。
             when (it.itemId) {
                 R.id.nav_home -> switchFragment(HomeFragment())
                 R.id.nav_tracker -> switchFragment(TrackerFragment())

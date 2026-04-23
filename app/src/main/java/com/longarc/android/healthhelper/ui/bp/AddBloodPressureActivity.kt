@@ -39,6 +39,7 @@ class AddBloodPressureActivity : AppCompatActivity() {
         npPulse.setValue(60)
 
         fun refreshType() {
+            // 根据当前收缩压/舒张压实时计算类型，帮助用户边选边看结果。
             val t = HealthRules.classifyBloodPressure(npSys.getValue(), npDia.getValue())
             tvType.text = UiTextMapper.bpTypeText(this, t)
         }
@@ -54,6 +55,7 @@ class AddBloodPressureActivity : AppCompatActivity() {
         npDia.setOnValueChangedListener { refreshType() }
 
         findViewById<Button>(R.id.btn_save_bp).setOnClickListener {
+            // 保存后直接进入详情页，便于立刻确认本次记录。
             val id = HealthRepository.get(this).db.addBloodPressure(
                 npSys.getValue(),
                 npDia.getValue(),
@@ -69,6 +71,7 @@ class AddBloodPressureActivity : AppCompatActivity() {
     }
 
     private fun showTimePickerDialog(tvTime: TextView) {
+        // 时间选择改为弹窗滚轮，避免与主页面滚动冲突。
         val content = LayoutInflater.from(this).inflate(R.layout.dialog_bp_time_picker, null)
         val npYear = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_year)
         val npMonth = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_month)
@@ -95,6 +98,7 @@ class AddBloodPressureActivity : AppCompatActivity() {
             .create()
 
         dialog.setOnShowListener {
+            // 弹窗样式统一为圆角 + 柔和过渡动画。
             dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_round)
             dialog.window?.attributes = dialog.window?.attributes?.apply {
                 windowAnimations = R.style.DialogAnimationSoft
@@ -113,6 +117,7 @@ class AddBloodPressureActivity : AppCompatActivity() {
         npMinute: CenterScalePickerView,
         onTimeChanged: (Long) -> Unit
     ) {
+        // 以当前已选时间作为滚轮初始值，保证“看到即所得”。
         val c = Calendar.getInstance().apply { timeInMillis = selectedTime }
         var updating = false
         var dayMax = c.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -127,6 +132,7 @@ class AddBloodPressureActivity : AppCompatActivity() {
         npMinute.setValue(c.get(Calendar.MINUTE))
 
         fun updateDayRangeIfNeeded() {
+            // 月份/年份变化时动态修正当月最大天数，避免出现无效日期。
             val maxDay = Calendar.getInstance().apply {
                 set(npYear.getValue(), npMonth.getValue() - 1, 1)
             }.getActualMaximum(Calendar.DAY_OF_MONTH)
