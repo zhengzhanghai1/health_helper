@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.ui.tracker.BloodPressureTrackerFragment
 
+// 页面：首页血压入口页
 class HomeBloodPressureTrackerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

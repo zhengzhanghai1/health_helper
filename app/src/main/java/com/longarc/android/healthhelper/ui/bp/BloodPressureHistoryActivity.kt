@@ -14,6 +14,7 @@ import com.longarc.android.healthhelper.ui.common.SimpleTwoLineAdapter
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.DateTimeUtils
 
+// 页面：血压历史页
 class BloodPressureHistoryActivity : AppCompatActivity() {
     private lateinit var adapter: SimpleTwoLineAdapter
     private var records = emptyList<com.longarc.android.healthhelper.model.BloodPressureRecord>()

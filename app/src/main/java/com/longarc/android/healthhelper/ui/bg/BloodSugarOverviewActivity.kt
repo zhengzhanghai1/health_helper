@@ -16,6 +16,7 @@ import com.longarc.android.healthhelper.ui.common.StatsBarRenderer
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
 
+// 页面：血糖预览页
 class BloodSugarOverviewActivity : AppCompatActivity() {
     private lateinit var spinner: Spinner
     private lateinit var tvStats: TextView

@@ -16,6 +16,7 @@ import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
 import com.longarc.android.healthhelper.util.DateTimeUtils
 import java.util.Calendar
 
+// 页面：血压预览页
 class BloodPressureOverviewActivity : AppCompatActivity() {
     private var startMillis: Long = DateTimeUtils.startOfDaysAgo(1)
     private var endMillis: Long = System.currentTimeMillis()

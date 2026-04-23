@@ -12,6 +12,7 @@ import com.longarc.android.healthhelper.model.BloodSugarType
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.DateTimeUtils
 
+// 页面：血糖报告详情页
 class BloodSugarDetailActivity : AppCompatActivity() {
     private var recordId: Long = -1L
 

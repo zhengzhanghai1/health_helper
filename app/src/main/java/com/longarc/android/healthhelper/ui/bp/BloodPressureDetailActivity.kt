@@ -11,6 +11,7 @@ import com.longarc.android.healthhelper.data.HealthRepository
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.DateTimeUtils
 
+// 页面：血压报告详情页
 class BloodPressureDetailActivity : AppCompatActivity() {
     private var recordId: Long = -1L
 

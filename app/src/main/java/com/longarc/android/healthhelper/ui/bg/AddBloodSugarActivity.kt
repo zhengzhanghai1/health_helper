@@ -24,6 +24,7 @@ import com.longarc.android.healthhelper.util.DateTimeUtils
 import com.longarc.android.healthhelper.util.HealthRules
 import java.util.Calendar
 
+// 页面：添加血糖记录页
 class AddBloodSugarActivity : AppCompatActivity() {
     private var selectedTime = System.currentTimeMillis()
 

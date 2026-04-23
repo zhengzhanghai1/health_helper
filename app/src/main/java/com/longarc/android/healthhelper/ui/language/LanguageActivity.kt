@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.util.LocaleManager
 
+// 页面：语言选择页
 class LanguageActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

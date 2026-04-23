@@ -10,6 +10,7 @@ import com.longarc.android.healthhelper.data.HealthRepository
 import com.longarc.android.healthhelper.ui.common.SimpleTwoLineAdapter
 import com.longarc.android.healthhelper.util.DateTimeUtils
 
+// 页面：心率历史页
 class HeartRateHistoryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

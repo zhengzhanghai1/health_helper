@@ -15,6 +15,7 @@ import com.longarc.android.healthhelper.ui.common.SimpleTwoLineAdapter
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.DateTimeUtils
 
+// 页面：血糖历史页
 class BloodSugarHistoryActivity : AppCompatActivity() {
     private lateinit var adapter: SimpleTwoLineAdapter
     private var records = emptyList<com.longarc.android.healthhelper.model.BloodSugarRecord>()

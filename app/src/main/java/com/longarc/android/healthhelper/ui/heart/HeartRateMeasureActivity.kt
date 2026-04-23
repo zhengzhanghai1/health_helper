@@ -20,6 +20,7 @@ import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.data.HealthRepository
 import kotlin.random.Random
 
+// 页面：心率测量页
 class HeartRateMeasureActivity : AppCompatActivity() {
     private lateinit var tvValue: TextView
     private lateinit var tvStatus: TextView

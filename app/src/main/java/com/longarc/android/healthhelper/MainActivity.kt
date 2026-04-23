@@ -11,6 +11,7 @@ import com.longarc.android.healthhelper.ui.tracker.TrackerFragment
 import com.longarc.android.healthhelper.util.LocaleManager
 import com.longarc.android.healthhelper.util.UserManager
 
+// 页面：主页面（Home/Tracker/Settings）
 class MainActivity : AppCompatActivity() {
     private lateinit var bottomNav: BottomNavigationView
 

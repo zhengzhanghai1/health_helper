@@ -21,6 +21,7 @@ import com.longarc.android.healthhelper.model.RecordKind
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.util.ReminderScheduler
 
+// 页面：提醒列表页
 class ReminderListActivity : AppCompatActivity() {
     private lateinit var recycler: RecyclerView
     private lateinit var adapter: ReminderAdapter

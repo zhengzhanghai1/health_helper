@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.util.DateTimeUtils
 
+// 页面：心率报告详情页
 class HeartRateReportActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
