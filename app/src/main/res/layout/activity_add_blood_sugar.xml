@@ -42,80 +42,16 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_round_card"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <Spinner
-                android:id="@+id/sp_bg_state"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
             <LinearLayout
+                android:id="@+id/layout_bg_time_select"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_round_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tv_bg_value"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="4.0"
-                    android:textSize="34sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_bg_type"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="6dp">
-
-                <com.longarc.android.healthhelper.ui.common.BloodSugarRangeTrackView
-                    android:id="@+id/view_bg_range_track"
-                    android:layout_width="match_parent"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center_vertical" />
-
-                <SeekBar
-                    android:id="@+id/seek_bg"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:max="140"
-                    android:progress="40"
-                    android:progressDrawable="@android:color/transparent"
-                    android:splitTrack="false"
-                    android:thumb="@drawable/seek_thumb_round"
-                    android:thumbOffset="11dp" />
-            </FrameLayout>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_round_card"
-            android:orientation="vertical"
-            android:padding="10dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:padding="12dp">
 
                 <TextView
                     android:layout_width="0dp"
@@ -129,48 +65,79 @@
                     android:id="@+id/tv_bg_time_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/text_secondary" />
+                    android:textColor="@color/text_secondary"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="6dp"
+                    android:contentDescription="@string/date_time"
+                    android:src="@drawable/ic_chevron_right_small" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:orientation="horizontal">
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_round_card"
+                android:orientation="vertical"
+                android:padding="12dp">
 
-                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
-                    android:id="@+id/np_bg_year"
-                    android:layout_width="0dp"
-                    android:layout_height="170dp"
-                    android:layout_weight="1" />
+                <Spinner
+                    android:id="@+id/sp_bg_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
 
-                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
-                    android:id="@+id/np_bg_month"
-                    android:layout_width="0dp"
-                    android:layout_height="170dp"
-                    android:layout_weight="1" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
-                    android:id="@+id/np_bg_day"
-                    android:layout_width="0dp"
-                    android:layout_height="170dp"
-                    android:layout_weight="1" />
+                    <TextView
+                        android:id="@+id/tv_bg_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="4.0"
+                        android:textSize="34sp"
+                        android:textStyle="bold" />
 
-                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
-                    android:id="@+id/np_bg_hour"
-                    android:layout_width="0dp"
-                    android:layout_height="170dp"
-                    android:layout_weight="1" />
+                    <TextView
+                        android:id="@+id/tv_bg_type"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
-                <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
-                    android:id="@+id/np_bg_minute"
-                    android:layout_width="0dp"
-                    android:layout_height="170dp"
-                    android:layout_weight="1" />
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="6dp">
+
+                    <com.longarc.android.healthhelper.ui.common.BloodSugarRangeTrackView
+                        android:id="@+id/view_bg_range_track"
+                        android:layout_width="match_parent"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center_vertical" />
+
+                    <SeekBar
+                        android:id="@+id/seek_bg"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:max="140"
+                        android:progress="40"
+                        android:progressDrawable="@android:color/transparent"
+                        android:splitTrack="false"
+                        android:thumb="@drawable/seek_thumb_round"
+                        android:thumbOffset="11dp" />
+                </FrameLayout>
+
             </LinearLayout>
 
-        </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

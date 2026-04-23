@@ -4,12 +4,14 @@ import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
+import android.view.LayoutInflater
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.data.HealthRepository
@@ -37,11 +39,6 @@ class AddBloodSugarActivity : AppCompatActivity() {
         val tvType = findViewById<TextView>(R.id.tv_bg_type)
         val tvTime = findViewById<TextView>(R.id.tv_bg_time_value)
         val trackView = findViewById<BloodSugarRangeTrackView>(R.id.view_bg_range_track)
-        val npYear = findViewById<CenterScalePickerView>(R.id.np_bg_year)
-        val npMonth = findViewById<CenterScalePickerView>(R.id.np_bg_month)
-        val npDay = findViewById<CenterScalePickerView>(R.id.np_bg_day)
-        val npHour = findViewById<CenterScalePickerView>(R.id.np_bg_hour)
-        val npMinute = findViewById<CenterScalePickerView>(R.id.np_bg_minute)
 
         val states = BloodSugarState.entries.filter { it != BloodSugarState.ALL }
         spinner.adapter = ArrayAdapter(
@@ -50,7 +47,9 @@ class AddBloodSugarActivity : AppCompatActivity() {
             states.map { UiTextMapper.bgStateText(this, it) }
         )
         tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
-        bindInlineDatePicker(npYear, npMonth, npDay, npHour, npMinute, tvTime)
+        findViewById<android.view.View>(R.id.layout_bg_time_select).setOnClickListener {
+            showTimePickerDialog(tvTime)
+        }
 
         fun valueFromSeek() = seek.progress / 10.0 + 2.0
         fun thresholdsForState(state: BloodSugarState): Pair<Double, Double> {
@@ -118,13 +117,50 @@ class AddBloodSugarActivity : AppCompatActivity() {
         }
     }
 
+    private fun showTimePickerDialog(tvTime: TextView) {
+        val content = LayoutInflater.from(this).inflate(R.layout.dialog_bp_time_picker, null)
+        val npYear = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_year)
+        val npMonth = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_month)
+        val npDay = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_day)
+        val npHour = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_hour)
+        val npMinute = content.findViewById<CenterScalePickerView>(R.id.np_dialog_bp_minute)
+        val preview = content.findViewById<TextView>(R.id.tv_dialog_bp_time_preview)
+
+        var dialogSelectedTime = selectedTime
+        bindInlineDatePicker(npYear, npMonth, npDay, npHour, npMinute) {
+            dialogSelectedTime = it
+            preview.text = DateTimeUtils.formatDateTime(it)
+        }
+        preview.text = DateTimeUtils.formatDateTime(dialogSelectedTime)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.date_time))
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                selectedTime = dialogSelectedTime
+                tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
+            }
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_round)
+            dialog.window?.attributes = dialog.window?.attributes?.apply {
+                windowAnimations = R.style.DialogAnimationSoft
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.textSize = 18f
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.textSize = 18f
+        }
+        dialog.show()
+    }
+
     private fun bindInlineDatePicker(
         npYear: CenterScalePickerView,
         npMonth: CenterScalePickerView,
         npDay: CenterScalePickerView,
         npHour: CenterScalePickerView,
         npMinute: CenterScalePickerView,
-        tvTime: TextView
+        onTimeChanged: (Long) -> Unit
     ) {
         val c = Calendar.getInstance().apply { timeInMillis = selectedTime }
         var updating = false
@@ -156,8 +192,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
             if (ensureDayRange) updateDayRangeIfNeeded()
             c.set(npYear.getValue(), npMonth.getValue() - 1, npDay.getValue(), npHour.getValue(), npMinute.getValue(), 0)
             c.set(Calendar.MILLISECOND, 0)
-            selectedTime = c.timeInMillis
-            tvTime.text = DateTimeUtils.formatDateTime(selectedTime)
+            onTimeChanged(c.timeInMillis)
             updating = false
         }
 
