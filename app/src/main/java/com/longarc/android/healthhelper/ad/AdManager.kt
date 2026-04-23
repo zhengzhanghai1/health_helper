@@ -1,0 +1,290 @@
+package com.longarc.android.healthhelper.ad
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.view.ViewGroup
+import com.applovin.mediation.nativeAds.MaxNativeAdViewBinder
+import com.applovin.sdk.AppLovinMediationProvider
+import com.applovin.sdk.AppLovinSdk
+import com.applovin.sdk.AppLovinSdkInitializationConfiguration
+import com.longarc.android.healthhelper.ad.format.AppOpenAdController
+import com.longarc.android.healthhelper.ad.format.BannerAdController
+import com.longarc.android.healthhelper.ad.format.InterstitialAdController
+import com.longarc.android.healthhelper.ad.format.MrecAdController
+import com.longarc.android.healthhelper.ad.format.NativeAdController
+import com.longarc.android.healthhelper.ad.format.RewardedAdController
+
+@SuppressLint("StaticFieldLeak")
+object AdManager {
+    @Volatile
+    private var initialized = false
+
+    @Volatile
+    private var appContext: Context? = null
+
+    private var interstitial: InterstitialAdController? = null
+    private var rewarded: RewardedAdController? = null
+    private var appOpen: AppOpenAdController? = null
+    private var interstitialCallback: InterstitialAdController.Callback? = null
+    private var rewardedCallback: RewardedAdController.Callback? = null
+    private val bannerMap = mutableMapOf<String, BannerAdController>()
+    private val mrecMap = mutableMapOf<String, MrecAdController>()
+    private val nativeMap = mutableMapOf<String, NativeAdController>()
+
+    /**
+     * MAX SDK 初始化入口：按官方初始化配置执行，并可选设置用户ID。
+     */
+    fun init(context: Context, userId: String? = null, onComplete: ((Boolean) -> Unit)? = null) {
+        appContext = context.applicationContext
+        if (initialized) {
+            if (!userId.isNullOrBlank()) setUserId(userId)
+            onComplete?.invoke(true)
+            return
+        }
+
+        synchronized(this) {
+            if (initialized) {
+                if (!userId.isNullOrBlank()) setUserId(userId)
+                onComplete?.invoke(true)
+                return
+            }
+
+            val safeContext = context.applicationContext
+            val initConfig = AppLovinSdkInitializationConfiguration
+                .builder(ApplovinConfig.SDK_KEY, safeContext)
+                .setMediationProvider(AppLovinMediationProvider.MAX)
+                .build()
+
+            AppLovinSdk.getInstance(safeContext).initialize(initConfig) {
+                if (!userId.isNullOrBlank()) setUserId(userId)
+                initialized = true
+                // MAX 初始化完成后自动预加载插屏和激励，保证后续可直接判定 ready 后展示。
+                (context as? Activity)?.let { activity ->
+                    preloadInterstitial(activity, interstitialCallback)
+                    preloadRewarded(activity, rewardedCallback)
+                }
+                onComplete?.invoke(true)
+            }
+        }
+    }
+
+    /**
+     * 给 MAX 统一设置用户ID，建议与业务 userId 保持一致。
+     */
+    fun setUserId(userId: String) {
+        if (userId.isBlank()) return
+        val safeContext = appContext ?: return
+        AppLovinSdk.getInstance(safeContext).settings.userIdentifier = userId
+    }
+
+    // --- 插屏（预加载模式，共用一个 UnitId） ---
+    private fun getOrCreateInterstitial(
+        activity: Activity,
+        callback: InterstitialAdController.Callback? = null
+    ): InterstitialAdController {
+        interstitialCallback = callback
+        val old = interstitial
+        if (old != null && old.isBoundTo(activity)) {
+            old.updateCallback(buildInterstitialInternalCallback(old))
+            return old
+        }
+        old?.destroy()
+        return InterstitialAdController(
+            activity = activity,
+            adUnitId = ApplovinConfig.INTERSTITIAL_AD_UNIT_ID,
+            callback = null
+        ).also { interstitial = it }
+            .also { it.updateCallback(buildInterstitialInternalCallback(it)) }
+    }
+
+    fun preloadInterstitial(activity: Activity, callback: InterstitialAdController.Callback? = null) {
+        getOrCreateInterstitial(activity, callback).load()
+    }
+
+    fun isInterstitialReady(): Boolean = interstitial?.isReady() == true
+
+    fun showInterstitial(
+        activity: Activity,
+        placement: String? = null,
+        callback: InterstitialAdController.Callback? = null
+    ) {
+        getOrCreateInterstitial(activity, callback).show(activity, placement)
+    }
+
+    // --- 激励（预加载模式，共用一个 UnitId） ---
+    private fun getOrCreateRewarded(
+        activity: Activity,
+        callback: RewardedAdController.Callback? = null
+    ): RewardedAdController {
+        rewardedCallback = callback
+        val old = rewarded
+        if (old != null && old.isBoundTo(activity)) {
+            old.updateCallback(buildRewardedInternalCallback(old))
+            return old
+        }
+        old?.destroy()
+        return RewardedAdController(
+            activity = activity,
+            adUnitId = ApplovinConfig.REWARDED_AD_UNIT_ID,
+            callback = null
+        ).also { rewarded = it }
+            .also { it.updateCallback(buildRewardedInternalCallback(it)) }
+    }
+
+    fun preloadRewarded(activity: Activity, callback: RewardedAdController.Callback? = null) {
+        getOrCreateRewarded(activity, callback).load()
+    }
+
+    fun isRewardedReady(): Boolean = rewarded?.isReady() == true
+
+    fun showRewarded(
+        activity: Activity,
+        placement: String? = null,
+        callback: RewardedAdController.Callback? = null
+    ) {
+        getOrCreateRewarded(activity, callback).show(activity, placement)
+    }
+
+    // --- 开屏 ---
+    fun appOpen(
+        activity: Activity,
+        callback: AppOpenAdController.Callback? = null
+    ): AppOpenAdController {
+        val old = appOpen
+        if (old != null) {
+            old.updateCallback(callback)
+            return old
+        }
+        return AppOpenAdController(
+            activity = activity,
+            adUnitId = ApplovinConfig.APP_OPEN_AD_UNIT_ID,
+            callback = callback
+        ).also { appOpen = it }
+    }
+
+    // --- Banner ---
+    fun banner(
+        activity: Activity,
+        adUnitId: String,
+        container: ViewGroup,
+        callback: BannerAdController.Callback? = null
+    ): BannerAdController {
+        bannerMap.remove(adUnitId)?.destroy()
+        return BannerAdController(activity, adUnitId, container, callback).also {
+            bannerMap[adUnitId] = it
+        }
+    }
+
+    // --- MREC ---
+    fun mrec(
+        activity: Activity,
+        adUnitId: String,
+        container: ViewGroup,
+        callback: MrecAdController.Callback? = null
+    ): MrecAdController {
+        mrecMap.remove(adUnitId)?.destroy()
+        return MrecAdController(activity, adUnitId, container, callback).also {
+            mrecMap[adUnitId] = it
+        }
+    }
+
+    // --- Native ---
+    fun native(
+        activity: Activity,
+        adUnitId: String,
+        container: ViewGroup,
+        binder: MaxNativeAdViewBinder,
+        callback: NativeAdController.Callback? = null
+    ): NativeAdController {
+        nativeMap.remove(adUnitId)?.destroy()
+        return NativeAdController(activity, adUnitId, container, binder, callback).also {
+            nativeMap[adUnitId] = it
+        }
+    }
+
+    /**
+     * 清理全部广告实例，建议在应用退出或调试重置时调用。
+     */
+    fun destroyAll() {
+        interstitial?.destroy()
+        rewarded?.destroy()
+        appOpen?.destroy()
+        bannerMap.values.forEach { it.destroy() }
+        mrecMap.values.forEach { it.destroy() }
+        nativeMap.values.forEach { it.destroy() }
+
+        interstitial = null
+        rewarded = null
+        appOpen = null
+        interstitialCallback = null
+        rewardedCallback = null
+        bannerMap.clear()
+        mrecMap.clear()
+        nativeMap.clear()
+    }
+
+    private fun buildInterstitialInternalCallback(
+        controller: InterstitialAdController
+    ): InterstitialAdController.Callback {
+        return object : InterstitialAdController.Callback {
+            override fun onAdReady(ad: com.applovin.mediation.MaxAd) {
+                interstitialCallback?.onAdReady(ad)
+            }
+
+            override fun onAdHidden(ad: com.applovin.mediation.MaxAd) {
+                interstitialCallback?.onAdHidden(ad)
+                // 关闭后自动加载下一条，保证下一次有机会秒开。
+                controller.load()
+            }
+
+            override fun onAdFailed(adUnitId: String, error: com.applovin.mediation.MaxError) {
+                interstitialCallback?.onAdFailed(adUnitId, error)
+            }
+
+            override fun onAdDisplayFailed(
+                ad: com.applovin.mediation.MaxAd,
+                error: com.applovin.mediation.MaxError
+            ) {
+                interstitialCallback?.onAdDisplayFailed(ad, error)
+                // 展示失败时也重新预加载，避免后续断档。
+                controller.load()
+            }
+        }
+    }
+
+    private fun buildRewardedInternalCallback(
+        controller: RewardedAdController
+    ): RewardedAdController.Callback {
+        return object : RewardedAdController.Callback {
+            override fun onAdReady(ad: com.applovin.mediation.MaxAd) {
+                rewardedCallback?.onAdReady(ad)
+            }
+
+            override fun onAdHidden(ad: com.applovin.mediation.MaxAd) {
+                rewardedCallback?.onAdHidden(ad)
+                // 关闭后自动加载下一条，保证激励流程可连续触发。
+                controller.load()
+            }
+
+            override fun onAdFailed(adUnitId: String, error: com.applovin.mediation.MaxError) {
+                rewardedCallback?.onAdFailed(adUnitId, error)
+            }
+
+            override fun onAdDisplayFailed(
+                ad: com.applovin.mediation.MaxAd,
+                error: com.applovin.mediation.MaxError
+            ) {
+                rewardedCallback?.onAdDisplayFailed(ad, error)
+                controller.load()
+            }
+
+            override fun onUserRewarded(
+                ad: com.applovin.mediation.MaxAd,
+                reward: com.applovin.mediation.MaxReward
+            ) {
+                rewardedCallback?.onUserRewarded(ad, reward)
+            }
+        }
+    }
+}
