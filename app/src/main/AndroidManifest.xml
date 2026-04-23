@@ -38,18 +38,21 @@
         <activity android:name=".ui.heart.HeartRateHistoryActivity" />
         <activity android:name=".ui.heart.HeartRateReportActivity" />
         <activity android:name=".ui.heart.HeartRateMeasureActivity" />
-
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.launch.LaunchLoadingActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:theme="@style/Theme.HealthHelper">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.HealthHelper" />
     </application>
 
 </manifest>

@@ -123,4 +123,11 @@
     <string name="sunday_short">Sun</string>
     <string name="ad_recommend">Recommended</string>
     <string name="max_native_ad_placeholder">MAX Native Ad Slot</string>
+    <string name="loading_initializing">Initializing...</string>
+    <string name="loading_prepare_user">Preparing account...</string>
+    <string name="loading_init_firebase">Initializing Firebase...</string>
+    <string name="loading_init_ad">Initializing ads...</string>
+    <string name="loading_load_app_open">Loading app-open ad...</string>
+    <string name="loading_wait_ad">Preparing launch flow...</string>
+    <string name="loading_entering">Entering app...</string>
 </resources>

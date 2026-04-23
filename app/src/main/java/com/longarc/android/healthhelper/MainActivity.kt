@@ -8,10 +8,7 @@ import com.longarc.android.healthhelper.data.HealthRepository
 import com.longarc.android.healthhelper.ui.home.HomeFragment
 import com.longarc.android.healthhelper.ui.settings.SettingsFragment
 import com.longarc.android.healthhelper.ui.tracker.TrackerFragment
-import com.longarc.android.healthhelper.ad.AdManager
-import com.longarc.android.healthhelper.util.FirebaseManager
 import com.longarc.android.healthhelper.util.LocaleManager
-import com.longarc.android.healthhelper.util.UserManager
 
 // 页面：主页面（Home/Tracker/Settings）
 class MainActivity : AppCompatActivity() {
@@ -22,10 +19,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // 应用入口初始化：用户ID + Firebase + MAX + 演示数据。
-        val userId = UserManager.userId(this)
-        FirebaseManager.init(this)
-        AdManager.init(this, userId)
+        // 启动页已完成 SDK 初始化，主页仅加载业务数据。
         HealthRepository.get(this).db.seedIfEmpty()
 
         bottomNav = findViewById(R.id.bottom_nav)

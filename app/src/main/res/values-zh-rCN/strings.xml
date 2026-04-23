@@ -117,4 +117,11 @@
     <string name="sunday_short">日</string>
     <string name="ad_recommend">推荐</string>
     <string name="max_native_ad_placeholder">MAX 原生广告位</string>
+    <string name="loading_initializing">正在初始化...</string>
+    <string name="loading_prepare_user">正在准备账户...</string>
+    <string name="loading_init_firebase">正在初始化 Firebase...</string>
+    <string name="loading_init_ad">正在初始化广告...</string>
+    <string name="loading_load_app_open">正在加载开屏广告...</string>
+    <string name="loading_wait_ad">正在准备启动流程...</string>
+    <string name="loading_entering">正在进入应用...</string>
 </resources>
