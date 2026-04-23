@@ -9,6 +9,7 @@ import com.longarc.android.healthhelper.ui.home.HomeFragment
 import com.longarc.android.healthhelper.ui.settings.SettingsFragment
 import com.longarc.android.healthhelper.ui.tracker.TrackerFragment
 import com.longarc.android.healthhelper.util.LocaleManager
+import com.longarc.android.healthhelper.util.UserManager
 
 class MainActivity : AppCompatActivity() {
     private lateinit var bottomNav: BottomNavigationView
@@ -18,6 +19,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        UserManager.userId(this)
         HealthRepository.get(this).db.seedIfEmpty()
 
         bottomNav = findViewById(R.id.bottom_nav)
