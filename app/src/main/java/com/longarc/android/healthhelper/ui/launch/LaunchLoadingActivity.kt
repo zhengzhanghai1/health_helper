@@ -4,9 +4,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.widget.ProgressBar
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.longarc.android.healthhelper.MainActivity
 import com.longarc.android.healthhelper.R
 import com.longarc.android.healthhelper.ad.AdManager
@@ -17,9 +18,13 @@ import com.longarc.android.healthhelper.util.UserManager
 
 // 页面：启动加载页
 class LaunchLoadingActivity : AppCompatActivity() {
+    companion object {
+        private const val TOTAL_PROGRESS_MS = 10_000L
+        private const val EARLY_COMPLETE_MS = 8_000L
+        private const val FAST_FINISH_MS = 2_000L
+    }
+
     private lateinit var progressBar: ProgressBar
-    private lateinit var tvStatus: TextView
-    private lateinit var tvProgress: TextView
 
     private var initDone = false
     private var appOpenLoadDone = false
@@ -27,36 +32,65 @@ class LaunchLoadingActivity : AppCompatActivity() {
     private var navigated = false
     private var appOpenController: AppOpenAdController? = null
 
+    private var launchStartAtMs: Long = 0L
+    private var displayedProgress = 0f
+    private var completedAtMs: Long? = null
+    private var completedAtProgress = 0f
+    private var pendingContinue = false
+
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val progressTick = object : Runnable {
+        override fun run() {
+            if (isFinishing || isDestroyed || navigated) return
+
+            val now = SystemClock.elapsedRealtime()
+            val desired = calculateDesiredProgress(now)
+            if (desired > displayedProgress) {
+                displayedProgress = desired
+                progressBar.progress = displayedProgress.toInt()
+            }
+
+            if (pendingContinue && displayedProgress >= 100f) {
+                continueAfterProgressDone()
+                return
+            }
+            mainHandler.postDelayed(this, 16L)
+        }
+    }
+
     private val appOpenLoadTimeout = Runnable {
         if (appOpenLoadDone) return@Runnable
         appOpenLoadDone = true
-        updateProgress(90, getString(R.string.loading_wait_ad))
+        tryShowOrEnterMain()
+    }
+
+    // 业务逻辑：全局兜底，启动 10 秒内必须收口，避免初始化回调异常导致卡在启动页。
+    private val launchDeadlineTimeout = Runnable {
+        if (navigated) return@Runnable
+        if (!initDone) initDone = true
+        if (!appOpenLoadDone) appOpenLoadDone = true
         tryShowOrEnterMain()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_launch_loading)
 
         progressBar = findViewById(R.id.progress_launch)
-        tvStatus = findViewById(R.id.tv_launch_status)
-        tvProgress = findViewById(R.id.tv_launch_progress)
+        launchStartAtMs = SystemClock.elapsedRealtime()
 
+        mainHandler.postDelayed(launchDeadlineTimeout, TOTAL_PROGRESS_MS)
+        mainHandler.post(progressTick)
         startInitFlow()
     }
 
     private fun startInitFlow() {
-        updateProgress(10, getString(R.string.loading_initializing))
-
-        updateProgress(25, getString(R.string.loading_prepare_user))
         val userId = UserManager.userId(this)
 
-        updateProgress(40, getString(R.string.loading_init_firebase))
         FirebaseManager.init(this)
 
-        updateProgress(55, getString(R.string.loading_init_ad))
         AdManager.init(this, userId) {
             runOnUiThread {
                 initDone = true
@@ -66,19 +100,16 @@ class LaunchLoadingActivity : AppCompatActivity() {
     }
 
     private fun preloadAppOpen() {
-        updateProgress(70, getString(R.string.loading_load_app_open))
         appOpenController = AdManager.appOpen(this, object : AppOpenAdController.Callback {
             override fun onAdReady(ad: com.applovin.mediation.MaxAd) {
                 appOpenReady = true
                 appOpenLoadDone = true
-                updateProgress(90, getString(R.string.loading_wait_ad))
                 tryShowOrEnterMain()
             }
 
             override fun onAdFailed(adUnitId: String, error: com.applovin.mediation.MaxError) {
                 appOpenReady = false
                 appOpenLoadDone = true
-                updateProgress(90, getString(R.string.loading_wait_ad))
                 tryShowOrEnterMain()
             }
 
@@ -94,37 +125,60 @@ class LaunchLoadingActivity : AppCompatActivity() {
             }
         })
         appOpenController?.load()
-        mainHandler.postDelayed(appOpenLoadTimeout, 8000)
+        val elapsed = SystemClock.elapsedRealtime() - launchStartAtMs
+        val remainToDeadline = (TOTAL_PROGRESS_MS - elapsed).coerceAtLeast(0L)
+        mainHandler.postDelayed(appOpenLoadTimeout, remainToDeadline)
     }
 
     private fun tryShowOrEnterMain() {
         if (!initDone || !appOpenLoadDone || navigated) return
         mainHandler.removeCallbacks(appOpenLoadTimeout)
-        updateProgress(100, getString(R.string.loading_entering))
+        if (completedAtMs == null) {
+            completedAtMs = SystemClock.elapsedRealtime()
+            completedAtProgress = displayedProgress
+        }
+        pendingContinue = true
+    }
+
+    private fun continueAfterProgressDone() {
+        pendingContinue = false
         if (appOpenReady) {
             val shown = appOpenController?.show("launch_loading") ?: false
             if (!shown) enterMain()
-        } else {
-            enterMain()
+            return
         }
+        enterMain()
     }
 
     private fun enterMain() {
         if (navigated || isFinishing || isDestroyed) return
         navigated = true
         mainHandler.removeCallbacks(appOpenLoadTimeout)
+        mainHandler.removeCallbacks(launchDeadlineTimeout)
+        mainHandler.removeCallbacks(progressTick)
         startActivity(Intent(this, MainActivity::class.java))
         finish()
     }
 
-    private fun updateProgress(progress: Int, status: String) {
-        progressBar.progress = progress
-        tvStatus.text = status
-        tvProgress.text = "$progress%"
+    // 业务逻辑：基线进度 10 秒线性到 100；若 8 秒前已完成，则从完成时刻起 2 秒内补到 100。
+    private fun calculateDesiredProgress(nowMs: Long): Float {
+        val elapsed = nowMs - launchStartAtMs
+        val baseProgress = ((elapsed.coerceAtMost(TOTAL_PROGRESS_MS) / TOTAL_PROGRESS_MS.toFloat()) * 100f)
+            .coerceIn(0f, 100f)
+        val finishAt = completedAtMs ?: return baseProgress
+        val finishElapsed = finishAt - launchStartAtMs
+        if (finishElapsed >= EARLY_COMPLETE_MS) return baseProgress
+
+        val boostFraction = ((nowMs - finishAt).coerceAtMost(FAST_FINISH_MS) / FAST_FINISH_MS.toFloat())
+            .coerceIn(0f, 1f)
+        val boostedProgress = completedAtProgress + (100f - completedAtProgress) * boostFraction
+        return maxOf(baseProgress, boostedProgress).coerceAtMost(100f)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         mainHandler.removeCallbacks(appOpenLoadTimeout)
+        mainHandler.removeCallbacks(launchDeadlineTimeout)
+        mainHandler.removeCallbacks(progressTick)
     }
 }
