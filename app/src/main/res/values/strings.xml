@@ -134,4 +134,8 @@
     <string name="loading_load_app_open">Loading app-open ad...</string>
     <string name="loading_wait_ad">Preparing launch flow...</string>
     <string name="loading_entering">Entering app...</string>
+    <string name="fcm_home_entry_title">Health Reminder</string>
+    <string name="fcm_home_entry_subtitle">Measure and record now</string>
+    <string name="fcm_record_bp">Record BP</string>
+    <string name="fcm_record_bg">Record BG</string>
 </resources>

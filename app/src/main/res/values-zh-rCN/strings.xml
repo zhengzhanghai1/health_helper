@@ -128,4 +128,8 @@
     <string name="loading_load_app_open">正在加载开屏广告...</string>
     <string name="loading_wait_ad">正在准备启动流程...</string>
     <string name="loading_entering">正在进入应用...</string>
+    <string name="fcm_home_entry_title">健康提醒</string>
+    <string name="fcm_home_entry_subtitle">立即测心率并记录血压血糖</string>
+    <string name="fcm_record_bp">记录血压</string>
+    <string name="fcm_record_bg">记录血糖</string>
 </resources>

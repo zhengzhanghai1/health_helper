@@ -26,6 +26,7 @@ import com.wilddream.wordwhisper.app.ui.bg.HomeBloodSugarTrackerActivity
 import com.wilddream.wordwhisper.app.ui.bp.HomeBloodPressureTrackerActivity
 import com.wilddream.wordwhisper.app.ui.heart.HeartRateHistoryActivity
 import com.wilddream.wordwhisper.app.ui.heart.HeartRateMeasureActivity
+import com.wilddream.wordwhisper.app.util.FcmManager
 
 class HomeFragment : Fragment() {
     private var bpValueView: TextView? = null
@@ -78,6 +79,8 @@ class HomeFragment : Fragment() {
         super.onResume()
         refreshLatestRecords()
         startCardAnimations()
+        // 每次启动后首次进入首页触发一次本地通知。
+        FcmManager.showHomeEntryNotificationOnce(requireContext())
     }
 
     override fun onPause() {

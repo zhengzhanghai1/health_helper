@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import android.widget.RemoteViews
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.RemoteMessage
 import com.wilddream.wordwhisper.app.R
@@ -23,12 +24,17 @@ object FcmManager {
     private const val PREFS = "fcm_prefs"
     private const val KEY_FCM_TOKEN = "fcm_token"
     private const val CHANNEL_ID = "health_helper_fcm"
+    private const val CHANNEL_ID_HOME_ENTRY = "health_helper_home_entry"
+    private const val HOME_ENTRY_NOTIFY_ID = 24001
+    @Volatile
+    private var homeEntryNotifiedThisLaunch = false
 
     /**
      * 初始化 FCM：创建通知通道并主动拉取 token。
      */
     fun init(context: Context) {
         createChannel(context)
+        createHomeEntryChannel(context)
         fetchToken(context)
     }
 
@@ -103,6 +109,51 @@ object FcmManager {
         AppLogger.d("FCM notification shown", TAG_FCM)
     }
 
+    /**
+     * 每次启动后首次进入首页，触发一次本地通知。
+     */
+    fun showHomeEntryNotificationOnce(context: Context) {
+        if (homeEntryNotifiedThisLaunch) return
+        homeEntryNotifiedThisLaunch = true
+        showHomeEntryNotification(context)
+    }
+
+    private fun showHomeEntryNotification(context: Context) {
+        createHomeEntryChannel(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            AppLogger.w("Home entry notify skipped: POST_NOTIFICATIONS not granted", TAG_FCM)
+            return
+        }
+
+        val openIntent = Intent(context, LaunchLoadingActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("from_home_entry_notification", true)
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            24002,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val remoteViews = RemoteViews(context.packageName, R.layout.notification_home_entry)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID_HOME_ENTRY)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setCustomContentView(remoteViews)
+            .setCustomBigContentView(remoteViews)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        NotificationManagerCompat.from(context).notify(HOME_ENTRY_NOTIFY_ID, notification)
+        AppLogger.d("Home entry notification shown", TAG_FCM)
+    }
+
     private fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -110,6 +161,18 @@ object FcmManager {
         val channel = NotificationChannel(
             CHANNEL_ID,
             context.getString(R.string.app_name),
+            NotificationManager.IMPORTANCE_HIGH
+        )
+        manager.createNotificationChannel(channel)
+    }
+
+    private fun createHomeEntryChannel(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (manager.getNotificationChannel(CHANNEL_ID_HOME_ENTRY) != null) return
+        val channel = NotificationChannel(
+            CHANNEL_ID_HOME_ENTRY,
+            context.getString(R.string.home),
             NotificationManager.IMPORTANCE_HIGH
         )
         manager.createNotificationChannel(channel)
