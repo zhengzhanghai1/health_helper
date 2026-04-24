@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import android.widget.RemoteViews
+import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.RemoteMessage
 import com.wilddream.wordwhisper.app.R
@@ -35,6 +36,10 @@ object FcmManager {
     fun init(context: Context) {
         createChannel(context)
         createHomeEntryChannel(context)
+        if (!ensureFirebaseReady(context)) {
+            AppLogger.w("FCM init skipped: FirebaseApp not ready", TAG_FCM)
+            return
+        }
         fetchToken(context)
     }
 
@@ -42,13 +47,21 @@ object FcmManager {
      * 主动拉取 FCM token 并落地保存，便于后续上传到业务服务端。
      */
     fun fetchToken(context: Context) {
-        FirebaseMessaging.getInstance().token
-            .addOnSuccessListener { token ->
-                onNewToken(context, token)
-            }
-            .addOnFailureListener { e ->
-                AppLogger.w("FCM token fetch failed: ${e.message}", TAG_FCM)
-            }
+        if (!ensureFirebaseReady(context)) {
+            AppLogger.w("FCM token fetch skipped: FirebaseApp not ready", TAG_FCM)
+            return
+        }
+        runCatching {
+            FirebaseMessaging.getInstance().token
+                .addOnSuccessListener { token ->
+                    onNewToken(context, token)
+                }
+                .addOnFailureListener { e ->
+                    AppLogger.w("FCM token fetch failed: ${e.message}", TAG_FCM)
+                }
+        }.onFailure { e ->
+            AppLogger.w("FCM token fetch crashed: ${e.message}", TAG_FCM)
+        }
     }
 
     /**
@@ -176,5 +189,17 @@ object FcmManager {
             NotificationManager.IMPORTANCE_HIGH
         )
         manager.createNotificationChannel(channel)
+    }
+
+    // 业务逻辑：兼容未接入或配置异常场景，FCM 初始化失败时不影响主流程启动。
+    private fun ensureFirebaseReady(context: Context): Boolean {
+        val appContext = context.applicationContext
+        return runCatching {
+            if (FirebaseApp.getApps(appContext).isNotEmpty()) {
+                true
+            } else {
+                FirebaseApp.initializeApp(appContext) != null
+            }
+        }.getOrDefault(false)
     }
 }
