@@ -1,7 +1,12 @@
 package com.wilddream.wordwhisper.app.ui.home
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -86,33 +91,45 @@ class HomeFragment : Fragment() {
         // 读取最近血压并按类型映射颜色，快速体现风险级别。
         val latestBp = db.getLatestBloodPressure()
         if (latestBp == null) {
-            bpValueView?.text = "--/-- ${getString(R.string.mmhg)}"
-            bpValueView?.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+            bpValueView?.text = formatValueWithUnit(
+                valuePart = "--/--",
+                unitPart = getString(R.string.mmhg),
+                valueColor = ContextCompat.getColor(requireContext(), R.color.text_secondary)
+            )
         } else {
-            bpValueView?.text = "${latestBp.systolic}/${latestBp.diastolic} ${getString(R.string.mmhg)}"
-            val bpColor = when (latestBp.type) {
+            val valueColor = when (latestBp.type) {
                 BloodPressureType.LOW -> R.color.type_low
                 BloodPressureType.IDEAL, BloodPressureType.NORMAL -> R.color.type_normal
                 BloodPressureType.NORMAL_HIGH -> R.color.type_high
                 BloodPressureType.HYPERTENSION -> R.color.type_hyper
             }
-            bpValueView?.setTextColor(ContextCompat.getColor(requireContext(), bpColor))
+            bpValueView?.text = formatValueWithUnit(
+                valuePart = "${latestBp.systolic}/${latestBp.diastolic}",
+                unitPart = getString(R.string.mmhg),
+                valueColor = ContextCompat.getColor(requireContext(), valueColor)
+            )
         }
 
         // 读取最近血糖并按类型映射颜色。
         val latestBg = db.getLatestBloodSugar()
         if (latestBg == null) {
-            bgValueView?.text = "-- ${getString(R.string.mmol_l)}"
-            bgValueView?.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+            bgValueView?.text = formatValueWithUnit(
+                valuePart = "--",
+                unitPart = getString(R.string.mmol_l),
+                valueColor = ContextCompat.getColor(requireContext(), R.color.text_secondary)
+            )
         } else {
-            bgValueView?.text = String.format("%.1f %s", latestBg.valueMmolL, getString(R.string.mmol_l))
-            val bgColor = when (latestBg.type) {
+            val valueColor = when (latestBg.type) {
                 BloodSugarType.HYPO -> R.color.type_low
                 BloodSugarType.NORMAL -> R.color.type_normal
                 BloodSugarType.ELEVATED -> R.color.type_high
                 BloodSugarType.HYPER -> R.color.type_hyper
             }
-            bgValueView?.setTextColor(ContextCompat.getColor(requireContext(), bgColor))
+            bgValueView?.text = formatValueWithUnit(
+                valuePart = String.format("%.1f", latestBg.valueMmolL),
+                unitPart = getString(R.string.mmol_l),
+                valueColor = ContextCompat.getColor(requireContext(), valueColor)
+            )
         }
 
         // 心率区域只展示最近一次值，作为首页摘要信息。
@@ -128,5 +145,37 @@ class HomeFragment : Fragment() {
         // 心形持续心跳动效，强化“可测量”感知。
         val heartAnimation = AnimationUtils.loadAnimation(requireContext(), R.anim.heart_beat)
         heartAnimView?.startAnimation(heartAnimation)
+    }
+
+    private fun formatValueWithUnit(
+        valuePart: String,
+        unitPart: String,
+        valueColor: Int
+    ): CharSequence {
+        val full = "$valuePart $unitPart"
+        val unitColor = blendToWhite(valueColor, 0.42f)
+        return SpannableString(full).apply {
+            setSpan(ForegroundColorSpan(valueColor), 0, valuePart.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(
+                ForegroundColorSpan(unitColor),
+                valuePart.length + 1,
+                full.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            setSpan(
+                RelativeSizeSpan(0.72f),
+                valuePart.length + 1,
+                full.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+    }
+
+    private fun blendToWhite(color: Int, ratio: Float): Int {
+        val clamped = ratio.coerceIn(0f, 1f)
+        val r = (Color.red(color) + (255 - Color.red(color)) * clamped).toInt()
+        val g = (Color.green(color) + (255 - Color.green(color)) * clamped).toInt()
+        val b = (Color.blue(color) + (255 - Color.blue(color)) * clamped).toInt()
+        return Color.argb(Color.alpha(color), r, g, b)
     }
 }
