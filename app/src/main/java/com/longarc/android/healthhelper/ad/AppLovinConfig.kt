@@ -20,4 +20,19 @@ object ApplovinConfig {
      * 开屏广告位：全局共用一个 UnitId。
      */
     const val APP_OPEN_AD_UNIT_ID = "YOUR_APP_OPEN_AD_UNIT_ID"
+
+    /**
+     * Banner 广告位：同类型不同页面共用一个 UnitId。
+     */
+    const val BANNER_AD_UNIT_ID = "YOUR_BANNER_AD_UNIT_ID"
+
+    /**
+     * MREC 广告位：同类型不同页面共用一个 UnitId。
+     */
+    const val MREC_AD_UNIT_ID = "YOUR_MREC_AD_UNIT_ID"
+
+    /**
+     * Native 广告位：同类型不同页面共用一个 UnitId。
+     */
+    const val NATIVE_AD_UNIT_ID = "YOUR_NATIVE_AD_UNIT_ID"
 }

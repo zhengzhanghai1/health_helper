@@ -1,6 +1,8 @@
 package com.longarc.android.healthhelper.ad.format
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import com.applovin.mediation.MaxAd
 import com.applovin.mediation.MaxAdFormat
@@ -14,7 +16,9 @@ class MrecAdController(
     activity: Activity,
     private val adUnitId: String,
     private val container: ViewGroup,
-    private var callback: Callback? = null
+    private var callback: Callback? = null,
+    private val maxAutoRetryTimes: Int = 3,
+    private val retryDelayMs: Long = 2000L
 ) : MaxAdViewAdListener, MaxAdRevenueListener {
 
     interface Callback {
@@ -26,6 +30,9 @@ class MrecAdController(
         setListener(this@MrecAdController)
         setRevenueListener(this@MrecAdController)
     }
+    private val retryHandler = Handler(Looper.getMainLooper())
+    private var pendingRetry: Runnable? = null
+    private var retryCount = 0
 
     init {
         container.removeAllViews()
@@ -36,14 +43,23 @@ class MrecAdController(
         callback = newCallback
     }
 
-    fun load() = adView.loadAd()
+    fun load() {
+        retryCount = 0
+        clearPendingRetry()
+        adView.loadAd()
+    }
 
     fun destroy() {
+        clearPendingRetry()
         container.removeView(adView)
         adView.destroy()
     }
 
-    override fun onAdLoaded(ad: MaxAd) = callback?.onAdReady(ad) ?: Unit
+    override fun onAdLoaded(ad: MaxAd) {
+        retryCount = 0
+        clearPendingRetry()
+        callback?.onAdReady(ad)
+    }
 
     override fun onAdDisplayed(ad: MaxAd) = Unit
 
@@ -51,8 +67,14 @@ class MrecAdController(
 
     override fun onAdClicked(ad: MaxAd) = Unit
 
-    override fun onAdLoadFailed(adUnitId: String, error: MaxError) =
-        callback?.onAdFailed(adUnitId, error) ?: Unit
+    override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
+        if (retryCount < maxAutoRetryTimes) {
+            retryCount++
+            scheduleRetry { adView.loadAd() }
+        } else {
+            callback?.onAdFailed(adUnitId, error)
+        }
+    }
 
     override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) = Unit
 
@@ -61,4 +83,18 @@ class MrecAdController(
     override fun onAdCollapsed(ad: MaxAd) = Unit
 
     override fun onAdRevenuePaid(ad: MaxAd) = Unit
+
+    private fun scheduleRetry(action: () -> Unit) {
+        clearPendingRetry()
+        pendingRetry = Runnable {
+            pendingRetry = null
+            action()
+        }
+        retryHandler.postDelayed(pendingRetry!!, retryDelayMs)
+    }
+
+    private fun clearPendingRetry() {
+        pendingRetry?.let { retryHandler.removeCallbacks(it) }
+        pendingRetry = null
+    }
 }

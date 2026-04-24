@@ -52,7 +52,7 @@ object AdManager {
 
             val safeContext = context.applicationContext
             val initConfig = AppLovinSdkInitializationConfiguration
-                .builder(ApplovinConfig.SDK_KEY, safeContext)
+                .builder(ApplovinConfig.SDK_KEY)
                 .setMediationProvider(AppLovinMediationProvider.MAX)
                 .build()
 
@@ -177,10 +177,10 @@ object AdManager {
     // --- Banner ---
     fun banner(
         activity: Activity,
-        adUnitId: String,
         container: ViewGroup,
         callback: BannerAdController.Callback? = null
     ): BannerAdController {
+        val adUnitId = ApplovinConfig.BANNER_AD_UNIT_ID
         bannerMap.remove(adUnitId)?.destroy()
         return BannerAdController(activity, adUnitId, container, callback).also {
             bannerMap[adUnitId] = it
@@ -190,11 +190,11 @@ object AdManager {
     // --- MREC ---
     fun mrec(
         activity: Activity,
-        adUnitId: String,
         container: ViewGroup,
         autoLoad: Boolean = true,
         callback: MrecAdController.Callback? = null
     ): MrecAdController {
+        val adUnitId = ApplovinConfig.MREC_AD_UNIT_ID
         mrecMap.remove(adUnitId)?.destroy()
         return MrecAdController(activity, adUnitId, container, callback).also {
             mrecMap[adUnitId] = it
@@ -213,21 +213,21 @@ object AdManager {
     }
 
     /**
-     * 按 adUnitId 释放 MREC Controller。
+     * 释放统一 MREC 广告位对应的 Controller。
      */
-    fun releaseMrec(adUnitId: String) {
-        mrecMap.remove(adUnitId)?.destroy()
+    fun releaseMrec() {
+        mrecMap.remove(ApplovinConfig.MREC_AD_UNIT_ID)?.destroy()
     }
 
     // --- Native ---
     fun native(
         activity: Activity,
-        adUnitId: String,
         container: ViewGroup,
         binder: MaxNativeAdViewBinder,
         autoLoad: Boolean = true,
         callback: NativeAdController.Callback? = null
     ): NativeAdController {
+        val adUnitId = ApplovinConfig.NATIVE_AD_UNIT_ID
         nativeMap.remove(adUnitId)?.destroy()
         return NativeAdController(activity, adUnitId, container, binder, callback).also {
             nativeMap[adUnitId] = it
@@ -246,10 +246,10 @@ object AdManager {
     }
 
     /**
-     * 按 adUnitId 释放 Native Controller。
+     * 释放统一 Native 广告位对应的 Controller。
      */
-    fun releaseNative(adUnitId: String) {
-        nativeMap.remove(adUnitId)?.destroy()
+    fun releaseNative() {
+        nativeMap.remove(ApplovinConfig.NATIVE_AD_UNIT_ID)?.destroy()
     }
 
     /**

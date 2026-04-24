@@ -1,6 +1,8 @@
 package com.longarc.android.healthhelper.ad.format
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
 import com.applovin.mediation.MaxAd
 import com.applovin.mediation.MaxAdListener
 import com.applovin.mediation.MaxAdRevenueListener
@@ -12,7 +14,8 @@ class InterstitialAdController(
     private val activity: Activity,
     private val adUnitId: String,
     private var callback: Callback? = null,
-    private val maxAutoRetryTimes: Int = 3
+    private val maxAutoRetryTimes: Int = 3,
+    private val retryDelayMs: Long = 2000L
 ) : MaxAdListener, MaxAdRevenueListener {
 
     interface Callback {
@@ -28,6 +31,8 @@ class InterstitialAdController(
             setRevenueListener(this@InterstitialAdController)
         }
     }
+    private val retryHandler = Handler(Looper.getMainLooper())
+    private var pendingRetry: Runnable? = null
     private var retryCount = 0
 
     fun updateCallback(newCallback: Callback?) {
@@ -38,6 +43,7 @@ class InterstitialAdController(
 
     fun load() {
         retryCount = 0
+        clearPendingRetry()
         ad.loadAd()
     }
 
@@ -45,16 +51,21 @@ class InterstitialAdController(
 
     fun show(target: Activity = activity, placement: String? = null) {
         if (!ad.isReady) {
+            clearPendingRetry()
             ad.loadAd()
             return
         }
         if (placement.isNullOrBlank()) ad.showAd(target) else ad.showAd(placement, target)
     }
 
-    fun destroy() = ad.destroy()
+    fun destroy() {
+        clearPendingRetry()
+        ad.destroy()
+    }
 
     override fun onAdLoaded(ad: MaxAd) {
         retryCount = 0
+        clearPendingRetry()
         callback?.onAdReady(ad)
     }
 
@@ -67,7 +78,7 @@ class InterstitialAdController(
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
-            ad.loadAd()
+            scheduleRetry { ad.loadAd() }
         } else {
             callback?.onAdFailed(adUnitId, error)
         }
@@ -77,4 +88,18 @@ class InterstitialAdController(
         callback?.onAdDisplayFailed(ad, error) ?: Unit
 
     override fun onAdRevenuePaid(ad: MaxAd) = Unit
+
+    private fun scheduleRetry(action: () -> Unit) {
+        clearPendingRetry()
+        pendingRetry = Runnable {
+            pendingRetry = null
+            action()
+        }
+        retryHandler.postDelayed(pendingRetry!!, retryDelayMs)
+    }
+
+    private fun clearPendingRetry() {
+        pendingRetry?.let { retryHandler.removeCallbacks(it) }
+        pendingRetry = null
+    }
 }

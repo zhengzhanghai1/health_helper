@@ -1,6 +1,8 @@
 package com.longarc.android.healthhelper.ad.format
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import com.applovin.mediation.MaxAd
 import com.applovin.mediation.MaxAdRevenueListener
@@ -16,7 +18,9 @@ class NativeAdController(
     private val adUnitId: String,
     private val container: ViewGroup,
     private val binder: MaxNativeAdViewBinder,
-    private var callback: Callback? = null
+    private var callback: Callback? = null,
+    private val maxAutoRetryTimes: Int = 3,
+    private val retryDelayMs: Long = 2000L
 ) : MaxNativeAdListener(), MaxAdRevenueListener {
 
     interface Callback {
@@ -28,18 +32,24 @@ class NativeAdController(
         setNativeAdListener(this@NativeAdController)
         setRevenueListener(this@NativeAdController)
     }
+    private val retryHandler = Handler(Looper.getMainLooper())
+    private var pendingRetry: Runnable? = null
 
     private var loadedAd: MaxAd? = null
+    private var retryCount = 0
 
     fun updateCallback(newCallback: Callback?) {
         callback = newCallback
     }
 
     fun load() {
+        retryCount = 0
+        clearPendingRetry()
         loader.loadAd(MaxNativeAdView(binder, container.context))
     }
 
     fun destroy() {
+        clearPendingRetry()
         loadedAd?.let { loader.destroy(it) }
         loadedAd = null
         container.removeAllViews()
@@ -47,6 +57,8 @@ class NativeAdController(
     }
 
     override fun onNativeAdLoaded(nativeAdView: MaxNativeAdView?, ad: MaxAd) {
+        retryCount = 0
+        clearPendingRetry()
         loadedAd?.let { loader.destroy(it) }
         loadedAd = ad
         container.removeAllViews()
@@ -55,7 +67,12 @@ class NativeAdController(
     }
 
     override fun onNativeAdLoadFailed(adUnitId: String, error: MaxError) {
-        callback?.onNativeAdLoadFailed(adUnitId, error)
+        if (retryCount < maxAutoRetryTimes) {
+            retryCount++
+            scheduleRetry { loader.loadAd(MaxNativeAdView(binder, container.context)) }
+        } else {
+            callback?.onNativeAdLoadFailed(adUnitId, error)
+        }
     }
 
     override fun onNativeAdClicked(ad: MaxAd) {
@@ -68,5 +85,19 @@ class NativeAdController(
 
     override fun onAdRevenuePaid(ad: MaxAd) {
         Unit
+    }
+
+    private fun scheduleRetry(action: () -> Unit) {
+        clearPendingRetry()
+        pendingRetry = Runnable {
+            pendingRetry = null
+            action()
+        }
+        retryHandler.postDelayed(pendingRetry!!, retryDelayMs)
+    }
+
+    private fun clearPendingRetry() {
+        pendingRetry?.let { retryHandler.removeCallbacks(it) }
+        pendingRetry = null
     }
 }
