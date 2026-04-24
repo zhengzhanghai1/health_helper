@@ -12,6 +12,7 @@ import com.wilddream.wordwhisper.app.MainActivity
 import com.wilddream.wordwhisper.app.R
 import com.wilddream.wordwhisper.app.ad.AdManager
 import com.wilddream.wordwhisper.app.ad.format.AppOpenAdController
+import com.wilddream.wordwhisper.app.util.FcmManager
 import com.wilddream.wordwhisper.app.util.FirebaseManager
 import com.wilddream.wordwhisper.app.util.LocaleManager
 import com.wilddream.wordwhisper.app.util.UserManager
@@ -90,6 +91,8 @@ class LaunchLoadingActivity : AppCompatActivity() {
         val userId = UserManager.userId(this)
 
         FirebaseManager.init(this)
+        // 启动阶段初始化 FCM：确保 token 及时生成并缓存。
+        FcmManager.init(this)
 
         AdManager.init(this, userId) {
             runOnUiThread {

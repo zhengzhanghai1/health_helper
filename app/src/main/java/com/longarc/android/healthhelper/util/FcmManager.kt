@@ -1,0 +1,117 @@
+package com.wilddream.wordwhisper.app.util
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import com.google.firebase.messaging.FirebaseMessaging
+import com.google.firebase.messaging.RemoteMessage
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.ui.launch.LaunchLoadingActivity
+import kotlin.random.Random
+
+object FcmManager {
+    private const val TAG_FCM = "FCM"
+    private const val PREFS = "fcm_prefs"
+    private const val KEY_FCM_TOKEN = "fcm_token"
+    private const val CHANNEL_ID = "health_helper_fcm"
+
+    /**
+     * 初始化 FCM：创建通知通道并主动拉取 token。
+     */
+    fun init(context: Context) {
+        createChannel(context)
+        fetchToken(context)
+    }
+
+    /**
+     * 主动拉取 FCM token 并落地保存，便于后续上传到业务服务端。
+     */
+    fun fetchToken(context: Context) {
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { token ->
+                onNewToken(context, token)
+            }
+            .addOnFailureListener { e ->
+                AppLogger.w("FCM token fetch failed: ${e.message}", TAG_FCM)
+            }
+    }
+
+    /**
+     * 保存最新 token；业务可从本地读取并同步到服务端。
+     */
+    fun onNewToken(context: Context, token: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putString(KEY_FCM_TOKEN, token)
+        }
+        AppLogger.i("FCM token updated", TAG_FCM)
+    }
+
+    fun getCachedToken(context: Context): String? {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_FCM_TOKEN, null)
+    }
+
+    /**
+     * 处理前台收到的 FCM 消息，并展示本地通知。
+     */
+    fun handleRemoteMessage(context: Context, message: RemoteMessage) {
+        createChannel(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            AppLogger.w("FCM notify skipped: POST_NOTIFICATIONS not granted", TAG_FCM)
+            return
+        }
+
+        val title = message.notification?.title ?: context.getString(R.string.app_name)
+        val body = message.notification?.body
+            ?: message.data["body"]
+            ?: message.data["message"]
+            ?: return
+
+        val openIntent = Intent(context, LaunchLoadingActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            1001,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat.from(context).notify(Random.nextInt(), notification)
+        AppLogger.d("FCM notification shown", TAG_FCM)
+    }
+
+    private fun createChannel(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.app_name),
+            NotificationManager.IMPORTANCE_HIGH
+        )
+        manager.createNotificationChannel(channel)
+    }
+}
