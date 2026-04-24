@@ -78,6 +78,17 @@ object AdManager {
         AppLovinSdk.getInstance(safeContext).settings.userIdentifier = userId
     }
 
+    /**
+     * 打开 MAX Mediation Debugger 调试页。
+     * 返回 true 表示已发起展示，false 表示缺少可用 context。
+     */
+    fun showMediationDebugger(context: Context? = null): Boolean {
+        val safeContext = context?.applicationContext ?: appContext ?: return false
+        appContext = safeContext
+        AppLovinSdk.getInstance(safeContext).showMediationDebugger()
+        return true
+    }
+
     // --- 插屏（预加载模式，共用一个 UnitId） ---
     private fun getOrCreateInterstitial(
         activity: Activity,

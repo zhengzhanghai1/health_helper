@@ -8,9 +8,12 @@ import android.view.ViewGroup
 import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
+import android.content.pm.ApplicationInfo
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.longarc.android.healthhelper.R
+import com.longarc.android.healthhelper.ad.AdManager
 import com.longarc.android.healthhelper.data.HealthRepository
 import com.longarc.android.healthhelper.model.BloodPressureType
 import com.longarc.android.healthhelper.model.BloodSugarType
@@ -51,6 +54,18 @@ class HomeFragment : Fragment() {
         }
         view.findViewById<View>(R.id.btn_go_bg).setOnClickListener {
             startActivity(Intent(requireContext(), HomeBloodSugarTrackerActivity::class.java))
+        }
+
+        val maxDebugFab = view.findViewById<FloatingActionButton>(R.id.fab_max_debug)
+        val isDebuggable = (requireContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (isDebuggable) {
+            maxDebugFab.visibility = View.VISIBLE
+            maxDebugFab.setOnClickListener {
+                // 调试页展示统一走 AdManager，业务层不直接依赖 MAX SDK。
+                AdManager.showMediationDebugger(requireContext())
+            }
+        } else {
+            maxDebugFab.visibility = View.GONE
         }
     }
 
