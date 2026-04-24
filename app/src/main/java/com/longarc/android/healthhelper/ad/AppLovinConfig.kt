@@ -9,30 +9,30 @@ object ApplovinConfig {
     /**
      * 插屏广告位：同类型不同页面共用一个 UnitId。
      */
-    const val INTERSTITIAL_AD_UNIT_ID = "YOUR_INTERSTITIAL_AD_UNIT_ID"
+    const val INTERSTITIAL_AD_UNIT_ID = "b069fb0feaee606c"
 
     /**
      * 激励广告位：同类型不同页面共用一个 UnitId。
      */
-    const val REWARDED_AD_UNIT_ID = "YOUR_REWARDED_AD_UNIT_ID"
+    const val REWARDED_AD_UNIT_ID = "49384d55022c470f"
 
     /**
      * 开屏广告位：全局共用一个 UnitId。
      */
-    const val APP_OPEN_AD_UNIT_ID = "YOUR_APP_OPEN_AD_UNIT_ID"
+    const val APP_OPEN_AD_UNIT_ID = "177e3c2c57b5bae9"
 
     /**
      * Banner 广告位：同类型不同页面共用一个 UnitId。
      */
-    const val BANNER_AD_UNIT_ID = "YOUR_BANNER_AD_UNIT_ID"
+    const val BANNER_AD_UNIT_ID = "f1017eedccb299e8"
 
     /**
      * MREC 广告位：同类型不同页面共用一个 UnitId。
      */
-    const val MREC_AD_UNIT_ID = "YOUR_MREC_AD_UNIT_ID"
+    const val MREC_AD_UNIT_ID = "7aa2e1c11f8f5b40"
 
     /**
      * Native 广告位：同类型不同页面共用一个 UnitId。
      */
-    const val NATIVE_AD_UNIT_ID = "YOUR_NATIVE_AD_UNIT_ID"
+    const val NATIVE_AD_UNIT_ID = "c3c1a61dead39e62"
 }
