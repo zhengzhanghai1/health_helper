@@ -28,6 +28,26 @@
         android:textStyle="bold"
         android:textSize="16sp" />
 
+    <FrameLayout
+        android:id="@+id/fl_hr_camera_preview"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_round_card"
+        android:clipToPadding="false"
+        android:padding="10dp">
+
+        <TextureView
+            android:id="@+id/texture_hr_camera"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.wilddream.wordwhisper.app.ui.common.HeartCutoutOverlayView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
     <ProgressBar
         android:id="@+id/progress_hr"
         style="?android:attr/progressBarStyleHorizontal"

@@ -4,12 +4,17 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
+import android.hardware.camera2.CameraCaptureSession
+import android.hardware.camera2.CaptureRequest
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.view.Surface
+import android.view.TextureView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -27,12 +32,15 @@ class HeartRateMeasureActivity : AppCompatActivity() {
     private lateinit var tvHint: TextView
     private lateinit var tvProgress: TextView
     private lateinit var progressBar: ProgressBar
+    private lateinit var cameraTexture: TextureView
 
     private var detecting = false
     private var completed = false
     private var currentBpm = 72
     private var cameraId: String? = null
     private var cameraDevice: CameraDevice? = null
+    private var cameraSession: CameraCaptureSession? = null
+    private var previewRequestBuilder: CaptureRequest.Builder? = null
     private var cameraThread: HandlerThread? = null
     private var cameraHandler: Handler? = null
 
@@ -100,6 +108,19 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         tvHint = findViewById(R.id.tv_hr_hint)
         tvProgress = findViewById(R.id.tv_hr_progress_text)
         progressBar = findViewById(R.id.progress_hr)
+        cameraTexture = findViewById(R.id.texture_hr_camera)
+
+        cameraTexture.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+                if (detecting && !completed) openCameraAndFlash()
+            }
+
+            override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) = Unit
+
+            override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean = true
+
+            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
+        }
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             startDetectionFlow()
@@ -155,32 +176,47 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         if (cameraId == null) {
             // 优先选择可开闪光灯的后置相机，提高可测性。
             cameraId = manager.cameraIdList.firstOrNull { id ->
-                manager.getCameraCharacteristics(id)
-                    .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                val c = manager.getCameraCharacteristics(id)
+                val flash = c.get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                val back = c.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING) ==
+                    android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK
+                flash && back
             } ?: manager.cameraIdList.firstOrNull()
         }
 
         if (cameraId == null) return
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
+        if (!cameraTexture.isAvailable) return
 
         if (cameraThread == null) {
             cameraThread = HandlerThread("hr-camera").also { it.start() }
             cameraHandler = Handler(cameraThread!!.looper)
         }
 
+        if (cameraDevice != null) {
+            startPreviewSession()
+            enableTorch(true)
+            return
+        }
+
         try {
             manager.openCamera(cameraId!!, object : CameraDevice.StateCallback() {
                 override fun onOpened(camera: CameraDevice) {
                     cameraDevice = camera
+                    startPreviewSession()
                     enableTorch(true)
                 }
 
                 override fun onDisconnected(camera: CameraDevice) {
+                    cameraSession?.close()
+                    cameraSession = null
                     camera.close()
                     if (cameraDevice == camera) cameraDevice = null
                 }
 
                 override fun onError(camera: CameraDevice, error: Int) {
+                    cameraSession?.close()
+                    cameraSession = null
                     camera.close()
                     if (cameraDevice == camera) cameraDevice = null
                 }
@@ -193,6 +229,8 @@ class HeartRateMeasureActivity : AppCompatActivity() {
 
     private fun closeCamera() {
         try {
+            cameraSession?.close()
+            cameraSession = null
             cameraDevice?.close()
             cameraDevice = null
             cameraThread?.quitSafely()
@@ -206,6 +244,42 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         try {
             val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
             cameraId?.let { manager.setTorchMode(it, enabled) }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun startPreviewSession() {
+        val device = cameraDevice ?: return
+        val texture = cameraTexture.surfaceTexture ?: return
+        val handler = cameraHandler ?: return
+        if (cameraTexture.width <= 0 || cameraTexture.height <= 0) return
+
+        texture.setDefaultBufferSize(cameraTexture.width, cameraTexture.height)
+        val surface = Surface(texture)
+        try {
+            previewRequestBuilder = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
+                addTarget(surface)
+                set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO)
+                set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON)
+            }
+            device.createCaptureSession(
+                listOf(surface),
+                object : CameraCaptureSession.StateCallback() {
+                    override fun onConfigured(session: CameraCaptureSession) {
+                        cameraSession = session
+                        try {
+                            session.setRepeatingRequest(previewRequestBuilder!!.build(), null, handler)
+                            enableTorch(true)
+                        } catch (_: Exception) {
+                        }
+                    }
+
+                    override fun onConfigureFailed(session: CameraCaptureSession) {
+                        cameraSession = null
+                    }
+                },
+                handler
+            )
         } catch (_: Exception) {
         }
     }
