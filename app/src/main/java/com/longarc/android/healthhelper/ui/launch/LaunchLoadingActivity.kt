@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.launch
+package com.wilddream.wordwhisper.app.ui.launch
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,13 +8,13 @@ import android.os.SystemClock
 import android.widget.ProgressBar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.longarc.android.healthhelper.MainActivity
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.ad.AdManager
-import com.longarc.android.healthhelper.ad.format.AppOpenAdController
-import com.longarc.android.healthhelper.util.FirebaseManager
-import com.longarc.android.healthhelper.util.LocaleManager
-import com.longarc.android.healthhelper.util.UserManager
+import com.wilddream.wordwhisper.app.MainActivity
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.ad.AdManager
+import com.wilddream.wordwhisper.app.ad.format.AppOpenAdController
+import com.wilddream.wordwhisper.app.util.FirebaseManager
+import com.wilddream.wordwhisper.app.util.LocaleManager
+import com.wilddream.wordwhisper.app.util.UserManager
 
 // 页面：启动加载页
 class LaunchLoadingActivity : AppCompatActivity() {

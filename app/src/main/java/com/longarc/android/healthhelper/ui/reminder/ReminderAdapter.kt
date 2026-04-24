@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.reminder
+package com.wilddream.wordwhisper.app.ui.reminder
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,8 +6,8 @@ import android.view.ViewGroup
 import android.widget.Switch
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.model.Reminder
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.model.Reminder
 
 class ReminderAdapter(
     private var items: List<ReminderRow>,

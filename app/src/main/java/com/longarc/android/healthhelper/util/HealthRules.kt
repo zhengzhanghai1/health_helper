@@ -1,8 +1,8 @@
-package com.longarc.android.healthhelper.util
+package com.wilddream.wordwhisper.app.util
 
-import com.longarc.android.healthhelper.model.BloodPressureType
-import com.longarc.android.healthhelper.model.BloodSugarState
-import com.longarc.android.healthhelper.model.BloodSugarType
+import com.wilddream.wordwhisper.app.model.BloodPressureType
+import com.wilddream.wordwhisper.app.model.BloodSugarState
+import com.wilddream.wordwhisper.app.model.BloodSugarType
 
 object HealthRules {
     fun classifyBloodPressure(systolic: Int, diastolic: Int): BloodPressureType {

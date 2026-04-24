@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ad.format
+package com.wilddream.wordwhisper.app.ad.format
 
 import android.app.Activity
 import android.os.Handler
@@ -11,8 +11,8 @@ import com.applovin.mediation.nativeAds.MaxNativeAdListener
 import com.applovin.mediation.nativeAds.MaxNativeAdLoader
 import com.applovin.mediation.nativeAds.MaxNativeAdView
 import com.applovin.mediation.nativeAds.MaxNativeAdViewBinder
-import com.longarc.android.healthhelper.ad.TAG_AD
-import com.longarc.android.healthhelper.util.AppLogger
+import com.wilddream.wordwhisper.app.ad.TAG_AD
+import com.wilddream.wordwhisper.app.util.AppLogger
 
 // 广告类型：Native 原生广告
 class NativeAdController(

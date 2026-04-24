@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.util
+package com.wilddream.wordwhisper.app.util
 
 /**
  * 统一日志入口（Debug 实现）。

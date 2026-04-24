@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.bg
+package com.wilddream.wordwhisper.app.ui.bg
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,13 +8,13 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.model.BloodSugarState
-import com.longarc.android.healthhelper.model.BloodSugarType
-import com.longarc.android.healthhelper.ui.common.StatsBarRenderer
-import com.longarc.android.healthhelper.ui.common.UiTextMapper
-import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.model.BloodSugarState
+import com.wilddream.wordwhisper.app.model.BloodSugarType
+import com.wilddream.wordwhisper.app.ui.common.StatsBarRenderer
+import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
+import com.wilddream.wordwhisper.app.ui.reminder.ReminderListActivity
 
 // 页面：血糖预览页
 class BloodSugarOverviewActivity : AppCompatActivity() {
@@ -25,7 +25,7 @@ class BloodSugarOverviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bg_overview)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_sugar)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 

@@ -1,11 +1,11 @@
-package com.longarc.android.healthhelper.util
+package com.wilddream.wordwhisper.app.util
 
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import com.longarc.android.healthhelper.model.RecordKind
-import com.longarc.android.healthhelper.model.Reminder
+import com.wilddream.wordwhisper.app.model.RecordKind
+import com.wilddream.wordwhisper.app.model.Reminder
 import java.util.Calendar
 
 object ReminderScheduler {

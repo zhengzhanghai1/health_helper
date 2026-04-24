@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.util
+package com.wilddream.wordwhisper.app.util
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -11,7 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.longarc.android.healthhelper.R
+import com.wilddream.wordwhisper.app.R
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

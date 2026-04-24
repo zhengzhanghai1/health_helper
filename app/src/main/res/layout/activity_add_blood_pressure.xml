@@ -100,7 +100,7 @@
                         android:orientation="vertical"
                         android:padding="8dp">
 
-                        <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+                        <com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
                             android:id="@+id/np_systolic"
                             android:layout_width="match_parent"
                             android:layout_height="180dp" />
@@ -132,7 +132,7 @@
                         android:orientation="vertical"
                         android:padding="8dp">
 
-                        <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+                        <com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
                             android:id="@+id/np_diastolic"
                             android:layout_width="match_parent"
                             android:layout_height="180dp" />
@@ -164,7 +164,7 @@
                         android:orientation="vertical"
                         android:padding="8dp">
 
-                        <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+                        <com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
                             android:id="@+id/np_pulse"
                             android:layout_width="match_parent"
                             android:layout_height="180dp" />

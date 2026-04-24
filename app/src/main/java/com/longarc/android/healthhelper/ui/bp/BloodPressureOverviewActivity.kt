@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.bp
+package com.wilddream.wordwhisper.app.ui.bp
 
 import android.app.DatePickerDialog
 import android.content.Intent
@@ -7,13 +7,13 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.model.BloodPressureType
-import com.longarc.android.healthhelper.ui.common.StatsBarRenderer
-import com.longarc.android.healthhelper.ui.common.UiTextMapper
-import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
-import com.longarc.android.healthhelper.util.DateTimeUtils
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.model.BloodPressureType
+import com.wilddream.wordwhisper.app.ui.common.StatsBarRenderer
+import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
+import com.wilddream.wordwhisper.app.ui.reminder.ReminderListActivity
+import com.wilddream.wordwhisper.app.util.DateTimeUtils
 import java.util.Calendar
 
 // 页面：血压预览页
@@ -27,7 +27,7 @@ class BloodPressureOverviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bp_overview)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_pressure)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 

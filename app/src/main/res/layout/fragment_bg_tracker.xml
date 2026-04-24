@@ -99,7 +99,7 @@
             android:background="@drawable/bg_round_card"
             android:padding="14dp">
 
-            <com.longarc.android.healthhelper.ui.common.BloodSugarBarChartView
+            <com.wilddream.wordwhisper.app.ui.common.BloodSugarBarChartView
                 android:id="@+id/view_bg_chart"
                 android:layout_width="match_parent"
                 android:layout_height="220dp"

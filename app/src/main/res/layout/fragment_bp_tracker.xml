@@ -136,7 +136,7 @@
                 android:text="--"
                 android:textColor="@color/text_secondary" />
 
-            <com.longarc.android.healthhelper.ui.common.BloodPressureRangeChartView
+            <com.wilddream.wordwhisper.app.ui.common.BloodPressureRangeChartView
                 android:id="@+id/view_bp_range_chart"
                 android:layout_width="match_parent"
                 android:layout_height="220dp"

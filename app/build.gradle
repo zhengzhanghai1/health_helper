@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.longarc.android.healthhelper'
+    namespace 'com.wilddream.wordwhisper.app'
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.longarc.android.healthhelper"
+        applicationId "com.wilddream.wordwhisper.app"
         minSdk 24
         targetSdk 36
         versionCode 1

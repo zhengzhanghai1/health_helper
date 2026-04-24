@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.tracker
+package com.wilddream.wordwhisper.app.ui.tracker
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayoutMediator
-import com.longarc.android.healthhelper.R
+import com.wilddream.wordwhisper.app.R
 
 class TrackerFragment : Fragment() {
     private val initialTab by lazy { arguments?.getInt(ARG_INITIAL_TAB, 0)?.coerceIn(0, 1) ?: 0 }

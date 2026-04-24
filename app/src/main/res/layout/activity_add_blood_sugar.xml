@@ -118,7 +118,7 @@
                     android:layout_height="42dp"
                     android:layout_marginTop="6dp">
 
-                    <com.longarc.android.healthhelper.ui.common.BloodSugarRangeTrackView
+                    <com.wilddream.wordwhisper.app.ui.common.BloodSugarRangeTrackView
                         android:id="@+id/view_bg_range_track"
                         android:layout_width="match_parent"
                         android:layout_height="18dp"

@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.bg
+package com.wilddream.wordwhisper.app.ui.bg
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,22 +8,22 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.model.BloodSugarState
-import com.longarc.android.healthhelper.ui.common.SimpleTwoLineAdapter
-import com.longarc.android.healthhelper.ui.common.UiTextMapper
-import com.longarc.android.healthhelper.util.DateTimeUtils
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.model.BloodSugarState
+import com.wilddream.wordwhisper.app.ui.common.SimpleTwoLineAdapter
+import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
+import com.wilddream.wordwhisper.app.util.DateTimeUtils
 
 // 页面：血糖历史页
 class BloodSugarHistoryActivity : AppCompatActivity() {
     private lateinit var adapter: SimpleTwoLineAdapter
-    private var records = emptyList<com.longarc.android.healthhelper.model.BloodSugarRecord>()
+    private var records = emptyList<com.wilddream.wordwhisper.app.model.BloodSugarRecord>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_simple_list)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.blood_sugar)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 

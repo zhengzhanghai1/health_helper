@@ -1,11 +1,11 @@
-package com.longarc.android.healthhelper.ui.common
+package com.wilddream.wordwhisper.app.ui.common
 
 import android.content.Context
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.model.BloodPressureType
-import com.longarc.android.healthhelper.model.BloodSugarState
-import com.longarc.android.healthhelper.model.BloodSugarType
-import com.longarc.android.healthhelper.model.RecordKind
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.model.BloodPressureType
+import com.wilddream.wordwhisper.app.model.BloodSugarState
+import com.wilddream.wordwhisper.app.model.BloodSugarType
+import com.wilddream.wordwhisper.app.model.RecordKind
 
 object UiTextMapper {
     fun bpTypeText(context: Context, type: BloodPressureType): String = when (type) {

@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.bg
+package com.wilddream.wordwhisper.app.ui.bg
 
 import android.os.Bundle
 import android.view.View
@@ -6,11 +6,11 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.model.BloodSugarType
-import com.longarc.android.healthhelper.ui.common.UiTextMapper
-import com.longarc.android.healthhelper.util.DateTimeUtils
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.model.BloodSugarType
+import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
+import com.wilddream.wordwhisper.app.util.DateTimeUtils
 
 // 页面：血糖报告详情页
 class BloodSugarDetailActivity : AppCompatActivity() {
@@ -19,7 +19,7 @@ class BloodSugarDetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_bg_detail)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
 
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.detail)
         findViewById<View>(R.id.btn_top_back).setOnClickListener { finish() }

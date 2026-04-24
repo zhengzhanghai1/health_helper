@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ad.format
+package com.wilddream.wordwhisper.app.ad.format
 
 import android.app.Activity
 import android.os.Handler
@@ -9,8 +9,8 @@ import com.applovin.mediation.MaxError
 import com.applovin.mediation.MaxReward
 import com.applovin.mediation.MaxRewardedAdListener
 import com.applovin.mediation.ads.MaxRewardedAd
-import com.longarc.android.healthhelper.ad.TAG_AD
-import com.longarc.android.healthhelper.util.AppLogger
+import com.wilddream.wordwhisper.app.ad.TAG_AD
+import com.wilddream.wordwhisper.app.util.AppLogger
 
 // 广告类型：激励视频广告
 class RewardedAdController(

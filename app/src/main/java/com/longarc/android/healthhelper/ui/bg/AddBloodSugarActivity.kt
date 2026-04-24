@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.bg
+package com.wilddream.wordwhisper.app.ui.bg
 
 import android.os.Bundle
 import android.text.SpannableString
@@ -13,15 +13,15 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.model.BloodSugarState
-import com.longarc.android.healthhelper.model.BloodSugarType
-import com.longarc.android.healthhelper.ui.common.CenterScalePickerView
-import com.longarc.android.healthhelper.ui.common.BloodSugarRangeTrackView
-import com.longarc.android.healthhelper.ui.common.UiTextMapper
-import com.longarc.android.healthhelper.util.DateTimeUtils
-import com.longarc.android.healthhelper.util.HealthRules
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.model.BloodSugarState
+import com.wilddream.wordwhisper.app.model.BloodSugarType
+import com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
+import com.wilddream.wordwhisper.app.ui.common.BloodSugarRangeTrackView
+import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
+import com.wilddream.wordwhisper.app.util.DateTimeUtils
+import com.wilddream.wordwhisper.app.util.HealthRules
 import java.util.Calendar
 
 // 页面：添加血糖记录页
@@ -31,7 +31,7 @@ class AddBloodSugarActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_blood_sugar)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.new_record)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 

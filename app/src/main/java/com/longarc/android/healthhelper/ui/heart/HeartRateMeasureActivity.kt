@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.heart
+package com.wilddream.wordwhisper.app.ui.heart
 
 import android.Manifest
 import android.content.Context
@@ -16,8 +16,8 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
 import kotlin.random.Random
 
 // 页面：心率测量页
@@ -91,7 +91,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_heart_rate_measure)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.heart_rate)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 

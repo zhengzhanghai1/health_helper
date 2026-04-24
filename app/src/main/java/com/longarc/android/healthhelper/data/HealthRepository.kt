@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.data
+package com.wilddream.wordwhisper.app.data
 
 import android.content.Context
 

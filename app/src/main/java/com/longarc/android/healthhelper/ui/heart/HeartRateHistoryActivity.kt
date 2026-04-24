@@ -1,21 +1,21 @@
-package com.longarc.android.healthhelper.ui.heart
+package com.wilddream.wordwhisper.app.ui.heart
 
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.ui.common.SimpleTwoLineAdapter
-import com.longarc.android.healthhelper.util.DateTimeUtils
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.ui.common.SimpleTwoLineAdapter
+import com.wilddream.wordwhisper.app.util.DateTimeUtils
 
 // 页面：心率历史页
 class HeartRateHistoryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_simple_list)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.heart_rate_history)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 

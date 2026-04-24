@@ -1,11 +1,11 @@
-package com.longarc.android.healthhelper.ui.common
+package com.wilddream.wordwhisper.app.ui.common
 
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.longarc.android.healthhelper.R
+import com.wilddream.wordwhisper.app.R
 
 class SimpleTwoLineAdapter(
     private var items: List<Pair<String, String>>,

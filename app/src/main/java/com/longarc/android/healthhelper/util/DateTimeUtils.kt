@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.util
+package com.wilddream.wordwhisper.app.util
 
 import java.text.SimpleDateFormat
 import java.util.Calendar

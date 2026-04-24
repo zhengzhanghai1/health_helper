@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ad
+package com.wilddream.wordwhisper.app.ad
 
 object ApplovinConfig {
     /**

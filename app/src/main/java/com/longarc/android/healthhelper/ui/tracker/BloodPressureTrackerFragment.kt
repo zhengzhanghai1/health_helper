@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.tracker
+package com.wilddream.wordwhisper.app.ui.tracker
 
 import android.content.Intent
 import android.os.Bundle
@@ -9,14 +9,14 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.google.android.material.datepicker.MaterialDatePicker
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.ui.bp.AddBloodPressureActivity
-import com.longarc.android.healthhelper.ui.bp.BloodPressureHistoryActivity
-import com.longarc.android.healthhelper.ui.common.BloodPressureRangeChartView
-import com.longarc.android.healthhelper.ui.common.UiTextMapper
-import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
-import com.longarc.android.healthhelper.util.HealthRules
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.ui.bp.AddBloodPressureActivity
+import com.wilddream.wordwhisper.app.ui.bp.BloodPressureHistoryActivity
+import com.wilddream.wordwhisper.app.ui.common.BloodPressureRangeChartView
+import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
+import com.wilddream.wordwhisper.app.ui.reminder.ReminderListActivity
+import com.wilddream.wordwhisper.app.util.HealthRules
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
@@ -113,7 +113,7 @@ class BloodPressureTrackerFragment : Fragment() {
         chart.setRecords(rangeRecords.sortedBy { it.measuredAt })
     }
 
-    private fun renderSummary(view: View, rangeRecords: List<com.longarc.android.healthhelper.model.BloodPressureRecord>) {
+    private fun renderSummary(view: View, rangeRecords: List<com.wilddream.wordwhisper.app.model.BloodPressureRecord>) {
         val mode = summaryModes[summaryModeIndex]
         val modeTitle = view.findViewById<TextView>(R.id.tv_bp_mode)
         modeTitle.text = when (mode) {
@@ -142,7 +142,7 @@ class BloodPressureTrackerFragment : Fragment() {
             SummaryMode.HIGHEST -> {
                 // 最高：优先比较收缩压，收缩压相同再比较舒张压。
                 val record = rangeRecords.maxWithOrNull(
-                    compareBy<com.longarc.android.healthhelper.model.BloodPressureRecord> { it.systolic }
+                    compareBy<com.wilddream.wordwhisper.app.model.BloodPressureRecord> { it.systolic }
                         .thenBy { it.diastolic }
                 )!!
                 valueView.text = "${record.systolic}/${record.diastolic} ${getString(R.string.mmhg)}"
@@ -151,7 +151,7 @@ class BloodPressureTrackerFragment : Fragment() {
             SummaryMode.LOWEST -> {
                 // 最低：优先比较收缩压，收缩压相同再比较舒张压。
                 val record = rangeRecords.minWithOrNull(
-                    compareBy<com.longarc.android.healthhelper.model.BloodPressureRecord> { it.systolic }
+                    compareBy<com.wilddream.wordwhisper.app.model.BloodPressureRecord> { it.systolic }
                         .thenBy { it.diastolic }
                 )!!
                 valueView.text = "${record.systolic}/${record.diastolic} ${getString(R.string.mmhg)}"

@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.common
+package com.wilddream.wordwhisper.app.ui.common
 
 import android.content.Context
 import android.graphics.Canvas
@@ -7,7 +7,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
-import com.longarc.android.healthhelper.R
+import com.wilddream.wordwhisper.app.R
 
 class BloodSugarRangeTrackView @JvmOverloads constructor(
     context: Context,

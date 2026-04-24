@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.home
+package com.wilddream.wordwhisper.app.ui.home
 
 import android.content.Intent
 import android.os.Bundle
@@ -12,15 +12,15 @@ import android.content.pm.ApplicationInfo
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.ad.AdManager
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.model.BloodPressureType
-import com.longarc.android.healthhelper.model.BloodSugarType
-import com.longarc.android.healthhelper.ui.bg.HomeBloodSugarTrackerActivity
-import com.longarc.android.healthhelper.ui.bp.HomeBloodPressureTrackerActivity
-import com.longarc.android.healthhelper.ui.heart.HeartRateHistoryActivity
-import com.longarc.android.healthhelper.ui.heart.HeartRateMeasureActivity
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.ad.AdManager
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.model.BloodPressureType
+import com.wilddream.wordwhisper.app.model.BloodSugarType
+import com.wilddream.wordwhisper.app.ui.bg.HomeBloodSugarTrackerActivity
+import com.wilddream.wordwhisper.app.ui.bp.HomeBloodPressureTrackerActivity
+import com.wilddream.wordwhisper.app.ui.heart.HeartRateHistoryActivity
+import com.wilddream.wordwhisper.app.ui.heart.HeartRateMeasureActivity
 
 class HomeFragment : Fragment() {
     private var bpValueView: TextView? = null

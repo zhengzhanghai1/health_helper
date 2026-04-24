@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.common
+package com.wilddream.wordwhisper.app.ui.common
 
 import android.content.Context
 import android.graphics.Canvas
@@ -6,9 +6,9 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.model.BloodSugarRecord
-import com.longarc.android.healthhelper.model.BloodSugarType
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.model.BloodSugarRecord
+import com.wilddream.wordwhisper.app.model.BloodSugarType
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.tracker
+package com.wilddream.wordwhisper.app.ui.tracker
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,14 +8,14 @@ import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.model.BloodSugarState
-import com.longarc.android.healthhelper.ui.bg.AddBloodSugarActivity
-import com.longarc.android.healthhelper.ui.bg.BloodSugarHistoryActivity
-import com.longarc.android.healthhelper.ui.common.BloodSugarBarChartView
-import com.longarc.android.healthhelper.ui.common.UiTextMapper
-import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.model.BloodSugarState
+import com.wilddream.wordwhisper.app.ui.bg.AddBloodSugarActivity
+import com.wilddream.wordwhisper.app.ui.bg.BloodSugarHistoryActivity
+import com.wilddream.wordwhisper.app.ui.common.BloodSugarBarChartView
+import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
+import com.wilddream.wordwhisper.app.ui.reminder.ReminderListActivity
 
 class BloodSugarTrackerFragment : Fragment() {
     private lateinit var stateLabel: TextView

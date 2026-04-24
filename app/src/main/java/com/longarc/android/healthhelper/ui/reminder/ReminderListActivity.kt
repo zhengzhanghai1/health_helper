@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ui.reminder
+package com.wilddream.wordwhisper.app.ui.reminder
 
 import android.app.AlertDialog
 import android.os.Bundle
@@ -14,12 +14,12 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.model.Reminder
-import com.longarc.android.healthhelper.model.RecordKind
-import com.longarc.android.healthhelper.ui.common.UiTextMapper
-import com.longarc.android.healthhelper.util.ReminderScheduler
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.model.Reminder
+import com.wilddream.wordwhisper.app.model.RecordKind
+import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
+import com.wilddream.wordwhisper.app.util.ReminderScheduler
 
 // 页面：提醒列表页
 class ReminderListActivity : AppCompatActivity() {
@@ -31,7 +31,7 @@ class ReminderListActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_simple_list)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.reminder)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 

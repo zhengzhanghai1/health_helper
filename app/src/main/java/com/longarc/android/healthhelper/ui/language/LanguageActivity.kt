@@ -1,19 +1,19 @@
-package com.longarc.android.healthhelper.ui.language
+package com.wilddream.wordwhisper.app.ui.language
 
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.longarc.android.healthhelper.R
-import com.longarc.android.healthhelper.util.LocaleManager
+import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.util.LocaleManager
 
 // 页面：语言选择页
 class LanguageActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_language)
-        com.longarc.android.healthhelper.util.SystemBarInsets.applyEdgeToEdge(this)
+        com.wilddream.wordwhisper.app.util.SystemBarInsets.applyEdgeToEdge(this)
         findViewById<TextView>(R.id.tv_top_title).text = getString(R.string.language)
         findViewById<android.view.View>(R.id.btn_top_back).setOnClickListener { finish() }
 

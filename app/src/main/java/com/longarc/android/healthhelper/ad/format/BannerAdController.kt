@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ad.format
+package com.wilddream.wordwhisper.app.ad.format
 
 import android.app.Activity
 import android.os.Handler
@@ -9,8 +9,8 @@ import com.applovin.mediation.MaxAdRevenueListener
 import com.applovin.mediation.MaxAdViewAdListener
 import com.applovin.mediation.MaxError
 import com.applovin.mediation.ads.MaxAdView
-import com.longarc.android.healthhelper.ad.TAG_AD
-import com.longarc.android.healthhelper.util.AppLogger
+import com.wilddream.wordwhisper.app.ad.TAG_AD
+import com.wilddream.wordwhisper.app.util.AppLogger
 
 // 广告类型：Banner 广告
 class BannerAdController(

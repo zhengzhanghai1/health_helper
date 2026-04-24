@@ -1,21 +1,21 @@
-package com.longarc.android.healthhelper.data
+package com.wilddream.wordwhisper.app.data
 
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import com.longarc.android.healthhelper.model.BloodPressureRecord
-import com.longarc.android.healthhelper.model.BloodPressureStats
-import com.longarc.android.healthhelper.model.BloodPressureType
-import com.longarc.android.healthhelper.model.BloodSugarRecord
-import com.longarc.android.healthhelper.model.BloodSugarState
-import com.longarc.android.healthhelper.model.BloodSugarStats
-import com.longarc.android.healthhelper.model.BloodSugarType
-import com.longarc.android.healthhelper.model.HeartRateRecord
-import com.longarc.android.healthhelper.model.RecordKind
-import com.longarc.android.healthhelper.model.Reminder
-import com.longarc.android.healthhelper.util.HealthRules
+import com.wilddream.wordwhisper.app.model.BloodPressureRecord
+import com.wilddream.wordwhisper.app.model.BloodPressureStats
+import com.wilddream.wordwhisper.app.model.BloodPressureType
+import com.wilddream.wordwhisper.app.model.BloodSugarRecord
+import com.wilddream.wordwhisper.app.model.BloodSugarState
+import com.wilddream.wordwhisper.app.model.BloodSugarStats
+import com.wilddream.wordwhisper.app.model.BloodSugarType
+import com.wilddream.wordwhisper.app.model.HeartRateRecord
+import com.wilddream.wordwhisper.app.model.RecordKind
+import com.wilddream.wordwhisper.app.model.Reminder
+import com.wilddream.wordwhisper.app.util.HealthRules
 
 // 本地数据层：负责建表、增删改查和统计查询。
 class HealthDbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {

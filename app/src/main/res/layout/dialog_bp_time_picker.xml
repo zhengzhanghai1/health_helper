@@ -14,31 +14,31 @@
         android:gravity="center"
         android:orientation="horizontal">
 
-        <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+        <com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
             android:id="@+id/np_dialog_bp_year"
             android:layout_width="0dp"
             android:layout_height="170dp"
             android:layout_weight="1" />
 
-        <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+        <com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
             android:id="@+id/np_dialog_bp_month"
             android:layout_width="0dp"
             android:layout_height="170dp"
             android:layout_weight="1" />
 
-        <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+        <com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
             android:id="@+id/np_dialog_bp_day"
             android:layout_width="0dp"
             android:layout_height="170dp"
             android:layout_weight="1" />
 
-        <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+        <com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
             android:id="@+id/np_dialog_bp_hour"
             android:layout_width="0dp"
             android:layout_height="170dp"
             android:layout_weight="1" />
 
-        <com.longarc.android.healthhelper.ui.common.CenterScalePickerView
+        <com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
             android:id="@+id/np_dialog_bp_minute"
             android:layout_width="0dp"
             android:layout_height="170dp"

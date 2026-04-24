@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.model
+package com.wilddream.wordwhisper.app.model
 
 enum class RecordKind {
     HEART_RATE,

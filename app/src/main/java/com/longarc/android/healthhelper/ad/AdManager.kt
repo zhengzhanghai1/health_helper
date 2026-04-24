@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper.ad
+package com.wilddream.wordwhisper.app.ad
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -8,13 +8,13 @@ import com.applovin.mediation.nativeAds.MaxNativeAdViewBinder
 import com.applovin.sdk.AppLovinMediationProvider
 import com.applovin.sdk.AppLovinSdk
 import com.applovin.sdk.AppLovinSdkInitializationConfiguration
-import com.longarc.android.healthhelper.ad.format.AppOpenAdController
-import com.longarc.android.healthhelper.ad.format.BannerAdController
-import com.longarc.android.healthhelper.ad.format.InterstitialAdController
-import com.longarc.android.healthhelper.ad.format.MrecAdController
-import com.longarc.android.healthhelper.ad.format.NativeAdController
-import com.longarc.android.healthhelper.ad.format.RewardedAdController
-import com.longarc.android.healthhelper.util.AppLogger
+import com.wilddream.wordwhisper.app.ad.format.AppOpenAdController
+import com.wilddream.wordwhisper.app.ad.format.BannerAdController
+import com.wilddream.wordwhisper.app.ad.format.InterstitialAdController
+import com.wilddream.wordwhisper.app.ad.format.MrecAdController
+import com.wilddream.wordwhisper.app.ad.format.NativeAdController
+import com.wilddream.wordwhisper.app.ad.format.RewardedAdController
+import com.wilddream.wordwhisper.app.util.AppLogger
 
 @SuppressLint("StaticFieldLeak")
 object AdManager {

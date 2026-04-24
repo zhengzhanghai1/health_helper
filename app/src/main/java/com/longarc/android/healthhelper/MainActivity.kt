@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper
+package com.wilddream.wordwhisper.app
 
 import android.os.Bundle
 import android.view.View
@@ -8,11 +8,11 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.longarc.android.healthhelper.data.HealthRepository
-import com.longarc.android.healthhelper.ui.home.HomeFragment
-import com.longarc.android.healthhelper.ui.settings.SettingsFragment
-import com.longarc.android.healthhelper.ui.tracker.TrackerFragment
-import com.longarc.android.healthhelper.util.LocaleManager
+import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.ui.home.HomeFragment
+import com.wilddream.wordwhisper.app.ui.settings.SettingsFragment
+import com.wilddream.wordwhisper.app.ui.tracker.TrackerFragment
+import com.wilddream.wordwhisper.app.util.LocaleManager
 
 // 页面：主页面（Home/Tracker/Settings）
 class MainActivity : AppCompatActivity() {

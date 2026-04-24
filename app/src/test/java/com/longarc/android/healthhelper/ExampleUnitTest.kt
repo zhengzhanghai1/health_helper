@@ -1,4 +1,4 @@
-package com.longarc.android.healthhelper
+package com.wilddream.wordwhisper.app
 
 import org.junit.Test
 

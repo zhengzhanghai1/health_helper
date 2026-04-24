@@ -1,10 +1,10 @@
-package com.longarc.android.healthhelper.ui.common
+package com.wilddream.wordwhisper.app.ui.common
 
 import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.longarc.android.healthhelper.R
+import com.wilddream.wordwhisper.app.R
 
 object StatsBarRenderer {
     fun renderBars(
