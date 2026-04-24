@@ -10,7 +10,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.wilddream.wordwhisper.app.R
 import com.wilddream.wordwhisper.app.ad.AdManager
-import com.wilddream.wordwhisper.app.ad.format.MrecAdController
 import com.wilddream.wordwhisper.app.data.HealthRepository
 import com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
 import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
@@ -21,7 +20,6 @@ import java.util.Calendar
 // 页面：添加血压记录页
 class AddBloodPressureActivity : AppCompatActivity() {
     private var selectedTime = System.currentTimeMillis()
-    private var mrecAdController: MrecAdController? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,18 +74,11 @@ class AddBloodPressureActivity : AppCompatActivity() {
 
         // 业务逻辑：血压录入页底部展示 MREC 广告位。
         val mrecContainer = findViewById<FrameLayout>(R.id.fl_max_mrec_ad_container)
-        mrecAdController = AdManager.mrec(
+        AdManager.mrec(
             activity = this,
             container = mrecContainer,
             autoLoad = true
         )
-    }
-
-    override fun onDestroy() {
-        // 业务逻辑：页面销毁时释放 MREC，避免持有 Activity 引用。
-        AdManager.releaseMrec(mrecAdController)
-        mrecAdController = null
-        super.onDestroy()
     }
 
     private fun showTimePickerDialog(tvTime: TextView) {
