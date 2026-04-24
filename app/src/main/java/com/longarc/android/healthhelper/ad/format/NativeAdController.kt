@@ -30,7 +30,7 @@ class NativeAdController(
         fun onNativeAdLoadFailed(adUnitId: String, error: MaxError) {}
     }
 
-    private val loader: MaxNativeAdLoader = MaxNativeAdLoader(adUnitId, activity).apply {
+    private val loader: MaxNativeAdLoader = MaxNativeAdLoader(adUnitId).apply {
         setNativeAdListener(this@NativeAdController)
         setRevenueListener(this@NativeAdController)
     }
@@ -73,6 +73,9 @@ class NativeAdController(
     }
 
     override fun onNativeAdLoadFailed(adUnitId: String, error: MaxError) {
+        if (error.code == 204) {
+            AppLogger.i("Native no fill (code=204): 当前设备暂无可投放广告，非异常", TAG_AD)
+        }
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
             AppLogger.w(

@@ -27,7 +27,7 @@ class BannerAdController(
         fun onAdFailed(adUnitId: String, error: MaxError) {}
     }
 
-    val adView: MaxAdView = MaxAdView(adUnitId, activity).apply {
+    val adView: MaxAdView = MaxAdView(adUnitId).apply {
         setListener(this@BannerAdController)
         setRevenueListener(this@BannerAdController)
     }
@@ -79,6 +79,9 @@ class BannerAdController(
     }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
+        if (error.code == 204) {
+            AppLogger.i("Banner no fill (code=204): 当前设备暂无可投放广告，非异常", TAG_AD)
+        }
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
             AppLogger.w(

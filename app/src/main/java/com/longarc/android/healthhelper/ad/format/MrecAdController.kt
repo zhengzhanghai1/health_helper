@@ -28,7 +28,7 @@ class MrecAdController(
         fun onAdFailed(adUnitId: String, error: MaxError) {}
     }
 
-    val adView: MaxAdView = MaxAdView(adUnitId, MaxAdFormat.MREC, activity).apply {
+    val adView: MaxAdView = MaxAdView(adUnitId, MaxAdFormat.MREC).apply {
         setListener(this@MrecAdController)
         setRevenueListener(this@MrecAdController)
     }
@@ -80,6 +80,9 @@ class MrecAdController(
     }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
+        if (error.code == 204) {
+            AppLogger.i("Mrec no fill (code=204): 当前设备暂无可投放广告，非异常", TAG_AD)
+        }
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
             AppLogger.w(

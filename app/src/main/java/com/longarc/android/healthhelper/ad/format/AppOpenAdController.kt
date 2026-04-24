@@ -28,7 +28,7 @@ class AppOpenAdController(
     }
 
     private val ad by lazy {
-        MaxAppOpenAd(adUnitId, activity).apply {
+        MaxAppOpenAd(adUnitId).apply {
             setListener(this@AppOpenAdController)
             setRevenueListener(this@AppOpenAdController)
         }
@@ -90,6 +90,9 @@ class AppOpenAdController(
     }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
+        if (error.code == 204) {
+            AppLogger.i("AppOpen no fill (code=204): 当前设备暂无可投放广告，非异常", TAG_AD)
+        }
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
             AppLogger.w(

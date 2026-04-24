@@ -28,7 +28,7 @@ class InterstitialAdController(
     }
 
     private val ad by lazy {
-        MaxInterstitialAd(adUnitId, activity).apply {
+        MaxInterstitialAd(adUnitId).apply {
             setListener(this@InterstitialAdController)
             setRevenueListener(this@InterstitialAdController)
         }
@@ -91,6 +91,9 @@ class InterstitialAdController(
     }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
+        if (error.code == 204) {
+            AppLogger.i("Interstitial no fill (code=204): 当前设备暂无可投放广告，非异常", TAG_AD)
+        }
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
             AppLogger.w(

@@ -30,7 +30,7 @@ class RewardedAdController(
     }
 
     private val ad by lazy {
-        MaxRewardedAd.getInstance(adUnitId, activity).apply {
+        MaxRewardedAd.getInstance(adUnitId).apply {
             setListener(this@RewardedAdController)
             setRevenueListener(this@RewardedAdController)
         }
@@ -93,6 +93,9 @@ class RewardedAdController(
     }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
+        if (error.code == 204) {
+            AppLogger.i("Rewarded no fill (code=204): 当前设备暂无可投放广告，非异常", TAG_AD)
+        }
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
             AppLogger.w(
