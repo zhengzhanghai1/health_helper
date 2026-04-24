@@ -9,6 +9,8 @@ import com.applovin.mediation.MaxAdRevenueListener
 import com.applovin.mediation.MaxAdViewAdListener
 import com.applovin.mediation.MaxError
 import com.applovin.mediation.ads.MaxAdView
+import com.longarc.android.healthhelper.ad.TAG_AD
+import com.longarc.android.healthhelper.util.AppLogger
 
 // 广告类型：Banner 广告
 class BannerAdController(
@@ -39,52 +41,76 @@ class BannerAdController(
     }
 
     fun updateCallback(newCallback: Callback?) {
+        AppLogger.d("Banner updateCallback", TAG_AD)
         callback = newCallback
     }
 
     fun load() {
+        AppLogger.d("Banner load", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         adView.loadAd()
     }
 
     fun destroy() {
+        AppLogger.d("Banner destroy", TAG_AD)
         clearPendingRetry()
         container.removeView(adView)
         adView.destroy()
     }
 
     override fun onAdLoaded(ad: MaxAd) {
+        AppLogger.d("Banner callback onAdLoaded", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         callback?.onAdReady(ad)
     }
 
-    override fun onAdDisplayed(ad: MaxAd) = Unit
+    override fun onAdDisplayed(ad: MaxAd) {
+        AppLogger.d("Banner callback onAdDisplayed", TAG_AD)
+    }
 
-    override fun onAdHidden(ad: MaxAd) = Unit
+    override fun onAdHidden(ad: MaxAd) {
+        AppLogger.d("Banner callback onAdHidden", TAG_AD)
+    }
 
-    override fun onAdClicked(ad: MaxAd) = Unit
+    override fun onAdClicked(ad: MaxAd) {
+        AppLogger.d("Banner callback onAdClicked", TAG_AD)
+    }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
+            AppLogger.w(
+                "Banner callback onAdLoadFailed: $error, retry=$retryCount/$maxAutoRetryTimes",
+                TAG_AD
+            )
             scheduleRetry { adView.loadAd() }
         } else {
+            AppLogger.w("Banner callback onAdLoadFailed final: $error", TAG_AD)
             callback?.onAdFailed(adUnitId, error)
         }
     }
 
-    override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) = Unit
+    override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) {
+        AppLogger.w("Banner callback onAdDisplayFailed: $error", TAG_AD)
+    }
 
-    override fun onAdExpanded(ad: MaxAd) = Unit
+    override fun onAdExpanded(ad: MaxAd) {
+        AppLogger.d("Banner callback onAdExpanded", TAG_AD)
+    }
 
-    override fun onAdCollapsed(ad: MaxAd) = Unit
+    override fun onAdCollapsed(ad: MaxAd) {
+        AppLogger.d("Banner callback onAdCollapsed", TAG_AD)
+    }
 
-    override fun onAdRevenuePaid(ad: MaxAd) = Unit
+    override fun onAdRevenuePaid(ad: MaxAd) {
+        AppLogger.d("Banner callback onAdRevenuePaid", TAG_AD)
+    }
 
     private fun scheduleRetry(action: () -> Unit) {
         clearPendingRetry()
+        AppLogger.d("Banner scheduleRetry delay=${retryDelayMs}ms", TAG_AD)
         pendingRetry = Runnable {
             pendingRetry = null
             action()

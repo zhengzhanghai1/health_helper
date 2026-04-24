@@ -8,6 +8,8 @@ import com.applovin.mediation.MaxAdListener
 import com.applovin.mediation.MaxAdRevenueListener
 import com.applovin.mediation.MaxError
 import com.applovin.mediation.ads.MaxInterstitialAd
+import com.longarc.android.healthhelper.ad.TAG_AD
+import com.longarc.android.healthhelper.util.AppLogger
 
 // 广告类型：插屏广告
 class InterstitialAdController(
@@ -36,12 +38,14 @@ class InterstitialAdController(
     private var retryCount = 0
 
     fun updateCallback(newCallback: Callback?) {
+        AppLogger.d("Interstitial updateCallback", TAG_AD)
         callback = newCallback
     }
 
     fun isBoundTo(target: Activity): Boolean = activity === target
 
     fun load() {
+        AppLogger.d("Interstitial load", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         ad.loadAd()
@@ -51,46 +55,67 @@ class InterstitialAdController(
 
     fun show(target: Activity = activity, placement: String? = null) {
         if (!ad.isReady) {
+            AppLogger.w("Interstitial show skipped: not ready, trigger load", TAG_AD)
             clearPendingRetry()
             ad.loadAd()
             return
         }
+        AppLogger.d("Interstitial show placement=${placement ?: "default"}", TAG_AD)
         if (placement.isNullOrBlank()) ad.showAd(target) else ad.showAd(placement, target)
     }
 
     fun destroy() {
+        AppLogger.d("Interstitial destroy", TAG_AD)
         clearPendingRetry()
         ad.destroy()
     }
 
     override fun onAdLoaded(ad: MaxAd) {
+        AppLogger.d("Interstitial callback onAdLoaded", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         callback?.onAdReady(ad)
     }
 
-    override fun onAdDisplayed(ad: MaxAd) = Unit
+    override fun onAdDisplayed(ad: MaxAd) {
+        AppLogger.d("Interstitial callback onAdDisplayed", TAG_AD)
+    }
 
-    override fun onAdHidden(ad: MaxAd) = callback?.onAdHidden(ad) ?: Unit
+    override fun onAdHidden(ad: MaxAd) {
+        AppLogger.d("Interstitial callback onAdHidden", TAG_AD)
+        callback?.onAdHidden(ad) ?: Unit
+    }
 
-    override fun onAdClicked(ad: MaxAd) = Unit
+    override fun onAdClicked(ad: MaxAd) {
+        AppLogger.d("Interstitial callback onAdClicked", TAG_AD)
+    }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
+            AppLogger.w(
+                "Interstitial callback onAdLoadFailed: $error, retry=$retryCount/$maxAutoRetryTimes",
+                TAG_AD
+            )
             scheduleRetry { ad.loadAd() }
         } else {
+            AppLogger.w("Interstitial callback onAdLoadFailed final: $error", TAG_AD)
             callback?.onAdFailed(adUnitId, error)
         }
     }
 
-    override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) =
+    override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) {
+        AppLogger.w("Interstitial callback onAdDisplayFailed: $error", TAG_AD)
         callback?.onAdDisplayFailed(ad, error) ?: Unit
+    }
 
-    override fun onAdRevenuePaid(ad: MaxAd) = Unit
+    override fun onAdRevenuePaid(ad: MaxAd) {
+        AppLogger.d("Interstitial callback onAdRevenuePaid", TAG_AD)
+    }
 
     private fun scheduleRetry(action: () -> Unit) {
         clearPendingRetry()
+        AppLogger.d("Interstitial scheduleRetry delay=${retryDelayMs}ms", TAG_AD)
         pendingRetry = Runnable {
             pendingRetry = null
             action()

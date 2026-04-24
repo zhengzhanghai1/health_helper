@@ -11,6 +11,8 @@ import com.applovin.mediation.nativeAds.MaxNativeAdListener
 import com.applovin.mediation.nativeAds.MaxNativeAdLoader
 import com.applovin.mediation.nativeAds.MaxNativeAdView
 import com.applovin.mediation.nativeAds.MaxNativeAdViewBinder
+import com.longarc.android.healthhelper.ad.TAG_AD
+import com.longarc.android.healthhelper.util.AppLogger
 
 // 广告类型：Native 原生广告
 class NativeAdController(
@@ -39,16 +41,19 @@ class NativeAdController(
     private var retryCount = 0
 
     fun updateCallback(newCallback: Callback?) {
+        AppLogger.d("Native updateCallback", TAG_AD)
         callback = newCallback
     }
 
     fun load() {
+        AppLogger.d("Native load", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         loader.loadAd(MaxNativeAdView(binder, container.context))
     }
 
     fun destroy() {
+        AppLogger.d("Native destroy", TAG_AD)
         clearPendingRetry()
         loadedAd?.let { loader.destroy(it) }
         loadedAd = null
@@ -57,6 +62,7 @@ class NativeAdController(
     }
 
     override fun onNativeAdLoaded(nativeAdView: MaxNativeAdView?, ad: MaxAd) {
+        AppLogger.d("Native callback onNativeAdLoaded", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         loadedAd?.let { loader.destroy(it) }
@@ -69,26 +75,32 @@ class NativeAdController(
     override fun onNativeAdLoadFailed(adUnitId: String, error: MaxError) {
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
+            AppLogger.w(
+                "Native callback onNativeAdLoadFailed: $error, retry=$retryCount/$maxAutoRetryTimes",
+                TAG_AD
+            )
             scheduleRetry { loader.loadAd(MaxNativeAdView(binder, container.context)) }
         } else {
+            AppLogger.w("Native callback onNativeAdLoadFailed final: $error", TAG_AD)
             callback?.onNativeAdLoadFailed(adUnitId, error)
         }
     }
 
     override fun onNativeAdClicked(ad: MaxAd) {
-        Unit
+        AppLogger.d("Native callback onNativeAdClicked", TAG_AD)
     }
 
     override fun onNativeAdExpired(ad: MaxAd) {
-        Unit
+        AppLogger.w("Native callback onNativeAdExpired", TAG_AD)
     }
 
     override fun onAdRevenuePaid(ad: MaxAd) {
-        Unit
+        AppLogger.d("Native callback onAdRevenuePaid", TAG_AD)
     }
 
     private fun scheduleRetry(action: () -> Unit) {
         clearPendingRetry()
+        AppLogger.d("Native scheduleRetry delay=${retryDelayMs}ms", TAG_AD)
         pendingRetry = Runnable {
             pendingRetry = null
             action()

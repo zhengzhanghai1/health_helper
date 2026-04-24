@@ -9,6 +9,8 @@ import com.applovin.mediation.MaxError
 import com.applovin.mediation.MaxReward
 import com.applovin.mediation.MaxRewardedAdListener
 import com.applovin.mediation.ads.MaxRewardedAd
+import com.longarc.android.healthhelper.ad.TAG_AD
+import com.longarc.android.healthhelper.util.AppLogger
 
 // 广告类型：激励视频广告
 class RewardedAdController(
@@ -38,12 +40,14 @@ class RewardedAdController(
     private var retryCount = 0
 
     fun updateCallback(newCallback: Callback?) {
+        AppLogger.d("Rewarded updateCallback", TAG_AD)
         callback = newCallback
     }
 
     fun isBoundTo(target: Activity): Boolean = activity === target
 
     fun load() {
+        AppLogger.d("Rewarded load", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         ad.loadAd()
@@ -53,49 +57,72 @@ class RewardedAdController(
 
     fun show(target: Activity = activity, placement: String? = null) {
         if (!ad.isReady) {
+            AppLogger.w("Rewarded show skipped: not ready, trigger load", TAG_AD)
             clearPendingRetry()
             ad.loadAd()
             return
         }
+        AppLogger.d("Rewarded show placement=${placement ?: "default"}", TAG_AD)
         if (placement.isNullOrBlank()) ad.showAd(target) else ad.showAd(placement, target)
     }
 
     fun destroy() {
+        AppLogger.d("Rewarded destroy", TAG_AD)
         clearPendingRetry()
         ad.destroy()
     }
 
     override fun onAdLoaded(ad: MaxAd) {
+        AppLogger.d("Rewarded callback onAdLoaded", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         callback?.onAdReady(ad)
     }
 
-    override fun onAdDisplayed(ad: MaxAd) = Unit
+    override fun onAdDisplayed(ad: MaxAd) {
+        AppLogger.d("Rewarded callback onAdDisplayed", TAG_AD)
+    }
 
-    override fun onAdHidden(ad: MaxAd) = callback?.onAdHidden(ad) ?: Unit
+    override fun onAdHidden(ad: MaxAd) {
+        AppLogger.d("Rewarded callback onAdHidden", TAG_AD)
+        callback?.onAdHidden(ad) ?: Unit
+    }
 
-    override fun onAdClicked(ad: MaxAd) = Unit
+    override fun onAdClicked(ad: MaxAd) {
+        AppLogger.d("Rewarded callback onAdClicked", TAG_AD)
+    }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
+            AppLogger.w(
+                "Rewarded callback onAdLoadFailed: $error, retry=$retryCount/$maxAutoRetryTimes",
+                TAG_AD
+            )
             scheduleRetry { ad.loadAd() }
         } else {
+            AppLogger.w("Rewarded callback onAdLoadFailed final: $error", TAG_AD)
             callback?.onAdFailed(adUnitId, error)
         }
     }
 
-    override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) =
+    override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) {
+        AppLogger.w("Rewarded callback onAdDisplayFailed: $error", TAG_AD)
         callback?.onAdDisplayFailed(ad, error) ?: Unit
+    }
 
-    override fun onUserRewarded(ad: MaxAd, reward: MaxReward) =
+    override fun onUserRewarded(ad: MaxAd, reward: MaxReward) {
+        AppLogger.d("Rewarded callback onUserRewarded", TAG_AD)
         callback?.onUserRewarded(ad, reward) ?: Unit
+    }
 
-    override fun onAdRevenuePaid(ad: MaxAd) = Unit
+    override fun onAdRevenuePaid(ad: MaxAd) {
+        AppLogger.d("Rewarded callback onAdRevenuePaid", TAG_AD)
+    }
 
     private fun scheduleRetry(action: () -> Unit) {
         clearPendingRetry()
+        AppLogger.d("Rewarded scheduleRetry delay=${retryDelayMs}ms", TAG_AD)
         pendingRetry = Runnable {
             pendingRetry = null
             action()

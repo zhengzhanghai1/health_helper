@@ -10,6 +10,8 @@ import com.applovin.mediation.MaxAdRevenueListener
 import com.applovin.mediation.MaxAdViewAdListener
 import com.applovin.mediation.MaxError
 import com.applovin.mediation.ads.MaxAdView
+import com.longarc.android.healthhelper.ad.TAG_AD
+import com.longarc.android.healthhelper.util.AppLogger
 
 // 广告类型：MREC 广告
 class MrecAdController(
@@ -40,52 +42,76 @@ class MrecAdController(
     }
 
     fun updateCallback(newCallback: Callback?) {
+        AppLogger.d("Mrec updateCallback", TAG_AD)
         callback = newCallback
     }
 
     fun load() {
+        AppLogger.d("Mrec load", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         adView.loadAd()
     }
 
     fun destroy() {
+        AppLogger.d("Mrec destroy", TAG_AD)
         clearPendingRetry()
         container.removeView(adView)
         adView.destroy()
     }
 
     override fun onAdLoaded(ad: MaxAd) {
+        AppLogger.d("Mrec callback onAdLoaded", TAG_AD)
         retryCount = 0
         clearPendingRetry()
         callback?.onAdReady(ad)
     }
 
-    override fun onAdDisplayed(ad: MaxAd) = Unit
+    override fun onAdDisplayed(ad: MaxAd) {
+        AppLogger.d("Mrec callback onAdDisplayed", TAG_AD)
+    }
 
-    override fun onAdHidden(ad: MaxAd) = Unit
+    override fun onAdHidden(ad: MaxAd) {
+        AppLogger.d("Mrec callback onAdHidden", TAG_AD)
+    }
 
-    override fun onAdClicked(ad: MaxAd) = Unit
+    override fun onAdClicked(ad: MaxAd) {
+        AppLogger.d("Mrec callback onAdClicked", TAG_AD)
+    }
 
     override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
         if (retryCount < maxAutoRetryTimes) {
             retryCount++
+            AppLogger.w(
+                "Mrec callback onAdLoadFailed: $error, retry=$retryCount/$maxAutoRetryTimes",
+                TAG_AD
+            )
             scheduleRetry { adView.loadAd() }
         } else {
+            AppLogger.w("Mrec callback onAdLoadFailed final: $error", TAG_AD)
             callback?.onAdFailed(adUnitId, error)
         }
     }
 
-    override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) = Unit
+    override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) {
+        AppLogger.w("Mrec callback onAdDisplayFailed: $error", TAG_AD)
+    }
 
-    override fun onAdExpanded(ad: MaxAd) = Unit
+    override fun onAdExpanded(ad: MaxAd) {
+        AppLogger.d("Mrec callback onAdExpanded", TAG_AD)
+    }
 
-    override fun onAdCollapsed(ad: MaxAd) = Unit
+    override fun onAdCollapsed(ad: MaxAd) {
+        AppLogger.d("Mrec callback onAdCollapsed", TAG_AD)
+    }
 
-    override fun onAdRevenuePaid(ad: MaxAd) = Unit
+    override fun onAdRevenuePaid(ad: MaxAd) {
+        AppLogger.d("Mrec callback onAdRevenuePaid", TAG_AD)
+    }
 
     private fun scheduleRetry(action: () -> Unit) {
         clearPendingRetry()
+        AppLogger.d("Mrec scheduleRetry delay=${retryDelayMs}ms", TAG_AD)
         pendingRetry = Runnable {
             pendingRetry = null
             action()
