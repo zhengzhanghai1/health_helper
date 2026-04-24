@@ -201,7 +201,7 @@
     </ScrollView>
 
     <LinearLayout
-        android:id="@+id/layout_max_native_ad_slot"
+        android:id="@+id/layout_max_mrec_ad_slot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_round_card"
@@ -216,7 +216,7 @@
             android:textSize="12sp" />
 
         <FrameLayout
-            android:id="@+id/fl_max_native_ad_container"
+            android:id="@+id/fl_max_mrec_ad_container"
             android:layout_width="match_parent"
             android:layout_height="250dp"
             android:layout_marginTop="6dp"

@@ -7,13 +7,17 @@ import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.applovin.mediation.nativeAds.MaxNativeAdViewBinder
 import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.ad.AdManager
+import com.wilddream.wordwhisper.app.ad.format.NativeAdController
 import com.wilddream.wordwhisper.app.data.HealthRepository
 import com.wilddream.wordwhisper.app.model.BloodSugarState
 import com.wilddream.wordwhisper.app.model.BloodSugarType
@@ -27,6 +31,7 @@ import java.util.Calendar
 // 页面：添加血糖记录页
 class AddBloodSugarActivity : AppCompatActivity() {
     private var selectedTime = System.currentTimeMillis()
+    private var nativeAdController: NativeAdController? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,6 +126,29 @@ class AddBloodSugarActivity : AppCompatActivity() {
             })
             finish()
         }
+
+        // 业务逻辑：血糖录入页底部展示 Native 广告位。
+        val nativeContainer = findViewById<FrameLayout>(R.id.fl_max_native_ad_container)
+        val nativeBinder = MaxNativeAdViewBinder.Builder(R.layout.view_max_native_ad)
+            .setTitleTextViewId(R.id.tv_max_native_title)
+            .setBodyTextViewId(R.id.tv_max_native_body)
+            .setIconImageViewId(R.id.iv_max_native_icon)
+            .setCallToActionButtonId(R.id.btn_max_native_cta)
+            .setMediaContentViewGroupId(R.id.fl_max_native_media)
+            .build()
+        nativeAdController = AdManager.native(
+            activity = this,
+            container = nativeContainer,
+            binder = nativeBinder,
+            autoLoad = true
+        )
+    }
+
+    override fun onDestroy() {
+        // 业务逻辑：页面销毁时释放 Native 广告，避免资源泄漏。
+        AdManager.releaseNative(nativeAdController)
+        nativeAdController = null
+        super.onDestroy()
     }
 
     private fun showTimePickerDialog(tvTime: TextView) {
