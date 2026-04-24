@@ -5,6 +5,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.FrameLayout
@@ -14,9 +15,13 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.applovin.mediation.MaxAd
+import com.applovin.mediation.MaxError
+import com.applovin.mediation.nativeAds.MaxNativeAdView
 import com.applovin.mediation.nativeAds.MaxNativeAdViewBinder
 import com.wilddream.wordwhisper.app.R
 import com.wilddream.wordwhisper.app.ad.AdManager
+import com.wilddream.wordwhisper.app.ad.format.NativeAdController
 import com.wilddream.wordwhisper.app.data.HealthRepository
 import com.wilddream.wordwhisper.app.model.BloodSugarState
 import com.wilddream.wordwhisper.app.model.BloodSugarType
@@ -126,6 +131,9 @@ class AddBloodSugarActivity : AppCompatActivity() {
         }
 
         // 业务逻辑：血糖录入页底部展示 Native 广告位。
+        val nativeSlot = findViewById<View>(R.id.layout_max_native_ad_slot).apply {
+            visibility = View.GONE
+        }
         val nativeContainer = findViewById<FrameLayout>(R.id.fl_max_native_ad_container)
         val nativeBinder = MaxNativeAdViewBinder.Builder(R.layout.view_max_native_ad)
             .setTitleTextViewId(R.id.tv_max_native_title)
@@ -138,7 +146,17 @@ class AddBloodSugarActivity : AppCompatActivity() {
             activity = this,
             container = nativeContainer,
             binder = nativeBinder,
-            autoLoad = true
+            autoLoad = true,
+            callback = object : NativeAdController.Callback {
+                override fun onNativeAdLoaded(nativeAdView: MaxNativeAdView?, ad: MaxAd) {
+                    // 仅在原生广告真实返回后显示广告区域。
+                    nativeSlot.visibility = View.VISIBLE
+                }
+
+                override fun onNativeAdLoadFailed(adUnitId: String, error: MaxError) {
+                    nativeSlot.visibility = View.GONE
+                }
+            }
         )
     }
 

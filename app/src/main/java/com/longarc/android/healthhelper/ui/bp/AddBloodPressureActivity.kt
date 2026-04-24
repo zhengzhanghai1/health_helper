@@ -2,14 +2,18 @@ package com.wilddream.wordwhisper.app.ui.bp
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.applovin.mediation.MaxAd
+import com.applovin.mediation.MaxError
 import com.wilddream.wordwhisper.app.R
 import com.wilddream.wordwhisper.app.ad.AdManager
+import com.wilddream.wordwhisper.app.ad.format.MrecAdController
 import com.wilddream.wordwhisper.app.data.HealthRepository
 import com.wilddream.wordwhisper.app.ui.common.CenterScalePickerView
 import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
@@ -73,11 +77,24 @@ class AddBloodPressureActivity : AppCompatActivity() {
         }
 
         // 业务逻辑：血压录入页底部展示 MREC 广告位。
+        val mrecSlot = findViewById<View>(R.id.layout_max_mrec_ad_slot).apply {
+            visibility = View.GONE
+        }
         val mrecContainer = findViewById<FrameLayout>(R.id.fl_max_mrec_ad_container)
         AdManager.mrec(
             activity = this,
             container = mrecContainer,
-            autoLoad = true
+            autoLoad = true,
+            callback = object : MrecAdController.Callback {
+                override fun onAdReady(ad: MaxAd) {
+                    // 广告加载成功后再显示卡片，避免“无广告占位”。
+                    mrecSlot.visibility = View.VISIBLE
+                }
+
+                override fun onAdFailed(adUnitId: String, error: MaxError) {
+                    mrecSlot.visibility = View.GONE
+                }
+            }
         )
     }
 
