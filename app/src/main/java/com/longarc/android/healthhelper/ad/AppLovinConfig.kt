@@ -4,7 +4,7 @@ object ApplovinConfig {
     /**
      * MAX SDK Key（从 AppLovin 控制台复制）。
      */
-    const val SDK_KEY = "YOUR_APPLOVIN_SDK_KEY"
+    const val SDK_KEY = "dVCQq8HaJgM1QglElo4_GTDi50IZgN20Lp4_vdF_34RIfBZ6l_VkJt0bBFRqcb7yWc43LxrIfwcxyosrrCJQt6"
 
     /**
      * 插屏广告位：同类型不同页面共用一个 UnitId。
