@@ -14,6 +14,7 @@ import com.longarc.android.healthhelper.ad.format.InterstitialAdController
 import com.longarc.android.healthhelper.ad.format.MrecAdController
 import com.longarc.android.healthhelper.ad.format.NativeAdController
 import com.longarc.android.healthhelper.ad.format.RewardedAdController
+import com.longarc.android.healthhelper.util.AppLogger
 
 @SuppressLint("StaticFieldLeak")
 object AdManager {
@@ -38,6 +39,7 @@ object AdManager {
     fun init(context: Context, userId: String? = null, onComplete: ((Boolean) -> Unit)? = null) {
         appContext = context.applicationContext
         if (initialized) {
+            AppLogger.d("MAX init skipped: already initialized", "AdManager")
             if (!userId.isNullOrBlank()) setUserId(userId)
             onComplete?.invoke(true)
             return
@@ -45,6 +47,7 @@ object AdManager {
 
         synchronized(this) {
             if (initialized) {
+                AppLogger.d("MAX init skipped in synchronized: already initialized", "AdManager")
                 if (!userId.isNullOrBlank()) setUserId(userId)
                 onComplete?.invoke(true)
                 return
@@ -57,6 +60,7 @@ object AdManager {
                 .build()
 
             AppLovinSdk.getInstance(safeContext).initialize(initConfig) {
+                AppLogger.i("MAX init completed", "AdManager")
                 if (!userId.isNullOrBlank()) setUserId(userId)
                 initialized = true
                 // MAX 初始化完成后自动预加载插屏和激励，保证后续可直接判定 ready 后展示。
