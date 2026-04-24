@@ -17,6 +17,9 @@ import com.longarc.android.healthhelper.ui.common.BloodPressureRangeChartView
 import com.longarc.android.healthhelper.ui.common.UiTextMapper
 import com.longarc.android.healthhelper.ui.reminder.ReminderListActivity
 import com.longarc.android.healthhelper.util.HealthRules
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -171,10 +174,15 @@ class BloodPressureTrackerFragment : Fragment() {
             .filter { it.measuredAt in startCal.timeInMillis..endCal.timeInMillis }
 
     private fun showDateRangePicker(view: View) {
-        // 使用系统日期区间选择器，一次确认开始和结束日期。
+        // 业务逻辑：起始/结束日期在一个弹窗内各点一次完成选择。
+        val title = SpannableString("\n${getString(R.string.choose_time_range)}").apply {
+            // 让顶部留白高度变为“半行”，作为上下位置的折中方案。
+            setSpan(RelativeSizeSpan(0.45f), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         val picker = MaterialDatePicker.Builder.dateRangePicker()
-            .setTitleText(getString(R.string.choose_time_range))
+            .setTitleText(title)
             .setSelection(androidx.core.util.Pair(startCal.timeInMillis, endCal.timeInMillis))
+            .setTheme(R.style.ThemeOverlay_HealthHelper_MaterialDateRangeDialog)
             .build()
         picker.addOnPositiveButtonClickListener { pair ->
             val startUtc = pair.first ?: return@addOnPositiveButtonClickListener
@@ -188,7 +196,7 @@ class BloodPressureTrackerFragment : Fragment() {
     }
 
     private fun applyUtcDateToLocalCalendar(utcMillis: Long, target: Calendar, endOfDay: Boolean) {
-        // DatePicker 返回 UTC 时间戳，这里转换为本地日历边界时间。
+        // MaterialDatePicker 返回 UTC 0 点时间戳，这里映射回本地日期边界。
         val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMillis }
         target.set(Calendar.YEAR, utcCal.get(Calendar.YEAR))
         target.set(Calendar.MONTH, utcCal.get(Calendar.MONTH))

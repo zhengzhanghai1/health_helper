@@ -47,6 +47,9 @@
     <string name="choose_time_range">Choose Time Range</string>
     <string name="start_time">Start</string>
     <string name="end_time">End</string>
+    <string name="year_short">Year</string>
+    <string name="month_short">Month</string>
+    <string name="day_short">Day</string>
     <string name="apply">Apply</string>
     <string name="cancel">Cancel</string>
     <string name="low_bp">Low blood pressure</string>
