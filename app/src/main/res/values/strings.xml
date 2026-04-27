@@ -147,4 +147,7 @@
     <string name="stress_low">Low</string>
     <string name="stress_medium">Medium</string>
     <string name="stress_high">High</string>
+    <string name="reminder_permission_title">Allow exact reminders</string>
+    <string name="reminder_permission_message">To remind you on time while the app is in the background, allow exact alarms in system settings.</string>
+    <string name="reminder_permission_open">Open settings</string>
 </resources>

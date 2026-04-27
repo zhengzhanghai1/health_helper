@@ -1,10 +1,15 @@
 package com.wilddream.wordwhisper.app.ui.reminder
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -73,6 +78,7 @@ class ReminderListActivity : AppCompatActivity() {
         button.setOnClickListener { showAddDialog() }
 
         requestNotificationPermissionIfNeeded()
+        requestExactAlarmPermissionIfNeeded()
         loadData()
     }
 
@@ -86,6 +92,23 @@ class ReminderListActivity : AppCompatActivity() {
             arrayOf(Manifest.permission.POST_NOTIFICATIONS),
             REQUEST_NOTIFICATION_PERMISSION
         )
+    }
+
+    private fun requestExactAlarmPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (alarmManager.canScheduleExactAlarms()) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.reminder_permission_title)
+            .setMessage(R.string.reminder_permission_message)
+            .setPositiveButton(R.string.reminder_permission_open) { _, _ ->
+                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun loadData() {
