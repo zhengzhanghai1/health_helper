@@ -109,7 +109,7 @@ object FcmManager {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.mipmap.ic_launcher_round)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -152,11 +152,12 @@ object FcmManager {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val remoteViews = RemoteViews(context.packageName, R.layout.notification_home_entry)
+        val compactViews = RemoteViews(context.packageName, R.layout.notification_home_entry_compact)
+        val expandedViews = RemoteViews(context.packageName, R.layout.notification_home_entry)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_HOME_ENTRY)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setCustomContentView(remoteViews)
-            .setCustomBigContentView(remoteViews)
+            .setSmallIcon(R.mipmap.ic_launcher_round)
+            .setCustomContentView(compactViews)
+            .setCustomBigContentView(expandedViews)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
