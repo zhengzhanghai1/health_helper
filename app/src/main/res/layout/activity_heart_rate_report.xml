@@ -19,7 +19,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Heart Rate Report"
+            android:text="@string/heart_rate_report"
             android:textStyle="bold"
             android:textSize="22sp" />
 
@@ -67,6 +67,17 @@
             android:layout_marginTop="8dp"
             android:text="2026-04-21 10:00"
             android:textColor="@color/text_secondary" />
+
+        <TextView
+            android:id="@+id/tv_report_disclaimer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_round_soft_green_alpha"
+            android:padding="10dp"
+            android:text="@string/heart_rate_disclaimer"
+            android:textColor="@color/type_hyper"
+            android:textSize="13sp" />
     </LinearLayout>
 
 </LinearLayout>

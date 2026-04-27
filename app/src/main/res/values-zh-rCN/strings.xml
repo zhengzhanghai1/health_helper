@@ -132,6 +132,8 @@
     <string name="fcm_home_entry_subtitle">立即测心率并记录血压血糖</string>
     <string name="fcm_record_bp">记录血压</string>
     <string name="fcm_record_bg">记录血糖</string>
+    <string name="heart_rate_report">心率报告</string>
+    <string name="heart_rate_disclaimer">本结果仅供个人参考，不能作为医疗诊断或治疗依据。</string>
     <string name="reminder_permission_title">允许准时提醒</string>
     <string name="reminder_permission_message">为了在应用后台时也能按时提醒，请在系统设置中允许精准闹钟。</string>
     <string name="reminder_permission_open">打开设置</string>

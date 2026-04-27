@@ -147,6 +147,8 @@
     <string name="stress_low">Low</string>
     <string name="stress_medium">Medium</string>
     <string name="stress_high">High</string>
+    <string name="heart_rate_report">Heart Rate Report</string>
+    <string name="heart_rate_disclaimer">This result is for personal reference only and must not be used as a medical diagnosis or treatment basis.</string>
     <string name="reminder_permission_title">Allow exact reminders</string>
     <string name="reminder_permission_message">To remind you on time while the app is in the background, allow exact alarms in system settings.</string>
     <string name="reminder_permission_open">Open settings</string>

@@ -29,12 +29,16 @@ class BloodPressureHistoryActivity : AppCompatActivity() {
         val recycler = findViewById<RecyclerView>(R.id.recycler)
         recycler.layoutManager = LinearLayoutManager(this)
 
-        adapter = SimpleTwoLineAdapter(emptyList(), onClick = { position ->
-            val record = records.getOrNull(position) ?: return@SimpleTwoLineAdapter
-            startActivity(Intent(this, BloodPressureDetailActivity::class.java).apply {
-                putExtra(BloodPressureDetailActivity.EXTRA_BP_ID, record.id)
-            })
-        })
+        adapter = SimpleTwoLineAdapter(
+            items = emptyList(),
+            showArrow = true,
+            onClick = { position ->
+                val record = records.getOrNull(position) ?: return@SimpleTwoLineAdapter
+                startActivity(Intent(this, BloodPressureDetailActivity::class.java).apply {
+                    putExtra(BloodPressureDetailActivity.EXTRA_BP_ID, record.id)
+                })
+            }
+        )
         recycler.adapter = adapter
 
         val button = findViewById<Button>(R.id.btn_primary)

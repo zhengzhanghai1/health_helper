@@ -1,5 +1,6 @@
 package com.wilddream.wordwhisper.app.ui.heart
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -22,10 +23,22 @@ class HeartRateHistoryActivity : AppCompatActivity() {
         val recycler = findViewById<RecyclerView>(R.id.recycler)
         recycler.layoutManager = LinearLayoutManager(this)
 
-        val items = HealthRepository.get(this).db.getHeartRateHistory().map {
+        val records = HealthRepository.get(this).db.getHeartRateHistory()
+        val items = records.map {
             "${it.bpm} ${getString(R.string.bpm)}" to DateTimeUtils.formatDateTime(it.measuredAt)
         }
-        recycler.adapter = SimpleTwoLineAdapter(items)
+        recycler.adapter = SimpleTwoLineAdapter(
+            items = items,
+            showArrow = true,
+            onClick = { position ->
+                val record = records.getOrNull(position) ?: return@SimpleTwoLineAdapter
+                startActivity(
+                    Intent(this, HeartRateReportActivity::class.java)
+                        .putExtra(HeartRateReportActivity.EXTRA_BPM, record.bpm)
+                        .putExtra(HeartRateReportActivity.EXTRA_TIME, record.measuredAt)
+                )
+            }
+        )
     }
 
 }
