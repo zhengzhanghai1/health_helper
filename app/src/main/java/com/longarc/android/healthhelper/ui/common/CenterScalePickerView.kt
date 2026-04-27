@@ -35,6 +35,7 @@ class CenterScalePickerView @JvmOverloads constructor(
     private var maxValue = 100
     private var values: List<Int> = (minValue..maxValue).toList()
     private var currentValue = minValue
+    private var valueFormatter: (Int) -> String = { it.toString() }
     private var valueChangedListener: ((Int) -> Unit)? = null
     private val snapHelper = LinearSnapHelper()
     private val wheelAdapter = WheelAdapter()
@@ -116,6 +117,12 @@ class CenterScalePickerView @JvmOverloads constructor(
 
     fun getValue(): Int = currentValue
 
+    fun setValueFormatter(formatter: (Int) -> String) {
+        valueFormatter = formatter
+        wheelAdapter.notifyDataSetChanged()
+        post { updateChildScale() }
+    }
+
     fun setOnValueChangedListener(listener: (Int) -> Unit) {
         valueChangedListener = listener
     }
@@ -183,7 +190,7 @@ class CenterScalePickerView @JvmOverloads constructor(
         }
 
         override fun onBindViewHolder(holder: WheelVH, position: Int) {
-            holder.text.text = values[position].toString()
+            holder.text.text = valueFormatter(values[position])
         }
 
         override fun getItemCount(): Int = values.size

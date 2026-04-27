@@ -11,4 +11,7 @@
     <color name="type_normal">#44C01E</color>
     <color name="type_high">#FF9800</color>
     <color name="type_hyper">#F4511E</color>
+    <color name="reminder_switch_on">#2F80ED</color>
+    <color name="reminder_switch_on_track">#8EC2FF</color>
+    <color name="reminder_weekday_checked">#FF8A00</color>
 </resources>

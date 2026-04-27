@@ -13,6 +13,7 @@ import com.wilddream.wordwhisper.app.ui.home.HomeFragment
 import com.wilddream.wordwhisper.app.ui.settings.SettingsFragment
 import com.wilddream.wordwhisper.app.ui.tracker.TrackerFragment
 import com.wilddream.wordwhisper.app.util.LocaleManager
+import com.wilddream.wordwhisper.app.util.ReminderScheduler
 
 // 页面：主页面（Home/Tracker/Settings）
 class MainActivity : AppCompatActivity() {
@@ -29,6 +30,8 @@ class MainActivity : AppCompatActivity() {
 
         // 启动页已完成 SDK 初始化，主页仅加载业务数据。
         HealthRepository.get(this).db.seedIfEmpty()
+        // 业务逻辑：应用启动时恢复已开启提醒，处理系统重启、应用更新后闹钟被清掉的情况。
+        ReminderScheduler.rescheduleEnabled(this)
 
         mainContainer = findViewById(R.id.main_container)
         bottomNav = findViewById(R.id.bottom_nav)

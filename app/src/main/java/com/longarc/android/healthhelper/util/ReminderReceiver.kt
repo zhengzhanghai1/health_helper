@@ -12,18 +12,27 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.wilddream.wordwhisper.app.R
+import com.wilddream.wordwhisper.app.data.HealthRepository
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         createChannel(context)
+        val reminderId = intent.getLongExtra(ReminderScheduler.EXTRA_REMINDER_ID, 0L)
+        val reminder = HealthRepository.get(context).db.getReminders().firstOrNull { it.id == reminderId }
+        if (reminder == null || !reminder.enabled) {
+            AppLogger.w("receive skipped: missing or disabled id=$reminderId", TAG_REMINDER)
+            return
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) {
+            AppLogger.w("receive skipped: POST_NOTIFICATIONS not granted id=$reminderId", TAG_REMINDER)
+            ReminderScheduler.schedule(context, reminder)
             return
         }
 
-        val reminderId = intent.getLongExtra(ReminderScheduler.EXTRA_REMINDER_ID, 0L)
         val kind = intent.getStringExtra(ReminderScheduler.EXTRA_KIND) ?: "HEART_RATE"
         val message = when (kind) {
             "BLOOD_PRESSURE" -> context.getString(R.string.remind_bp)
@@ -40,6 +49,8 @@ class ReminderReceiver : BroadcastReceiver() {
             .build()
 
         NotificationManagerCompat.from(context).notify(reminderId.toInt(), notification)
+        AppLogger.i("notification shown id=$reminderId", TAG_REMINDER)
+        ReminderScheduler.schedule(context, reminder)
     }
 
     private fun createChannel(context: Context) {
@@ -56,5 +67,6 @@ class ReminderReceiver : BroadcastReceiver() {
 
     companion object {
         private const val CHANNEL_ID = "health_helper_reminders"
+        private const val TAG_REMINDER = "Reminder"
     }
 }
