@@ -1,6 +1,7 @@
 package com.wilddream.wordwhisper.app.ui.launch
 
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -103,6 +104,15 @@ class LaunchLoadingActivity : AppCompatActivity() {
     }
 
     private fun preloadAppOpen() {
+        val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (isDebuggable) {
+            // 业务逻辑：Debug 包跳过开屏广告，避免开发调试时被广告流程打断。
+            appOpenReady = false
+            appOpenLoadDone = true
+            tryShowOrEnterMain()
+            return
+        }
+
         appOpenController = AdManager.appOpen(this, object : AppOpenAdController.Callback {
             override fun onAdReady(ad: com.applovin.mediation.MaxAd) {
                 appOpenReady = true
