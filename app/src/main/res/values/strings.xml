@@ -89,10 +89,15 @@
     <string name="choose_language">Choose Language</string>
     <string name="sample_privacy">This app stores all records only on your device. No cloud upload by default.</string>
     <string name="camera_permission_needed">Camera permission is required for heart-rate measurement.</string>
+    <string name="hr_waiting_camera">Preparing camera and flashlight...</string>
     <string name="hr_waiting_finger">Detecting finger placement...</string>
+    <string name="hr_collecting_signal">Finger detected, stabilizing signal...</string>
     <string name="hr_measuring">Measuring heart rate...</string>
     <string name="hr_no_finger">No finger detected, please place your finger on camera and flash.</string>
     <string name="hr_finger_detected">Finger detected, keep still until test finishes.</string>
+    <string name="hr_flash_required">Flashlight unavailable. Please use rear camera with flash and try again.</string>
+    <string name="hr_no_stable_signal">Signal is unstable. Keep finger fully covering camera and flash, then try again.</string>
+    <string name="hr_hold_steady_more">Signal captured. Keep still for a few more seconds to get a stable result.</string>
 
     <string name="lang_danish">Dansk</string>
     <string name="lang_german">Deutsch</string>
