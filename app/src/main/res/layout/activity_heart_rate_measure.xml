@@ -58,17 +58,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
         </FrameLayout>
-    </FrameLayout>
 
-    <TextView
-        android:id="@+id/tv_hr_progress_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="8dp"
-        android:text="0%"
-        android:textColor="@color/text_secondary"
-        android:textSize="14sp" />
+        <TextView
+            android:id="@+id/tv_hr_progress_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal|bottom"
+            android:layout_marginBottom="16dp"
+            android:text="0%"
+            android:textColor="@color/text_secondary"
+            android:textStyle="bold"
+            android:textSize="24sp" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tv_hr_hint"

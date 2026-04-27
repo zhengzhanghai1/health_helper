@@ -59,7 +59,7 @@ class HeartCutoutOverlayView @JvmOverloads constructor(
         // 经典心形参数方程缩放到容器中心。
         val cx = w / 2f
         val cy = h / 2f
-        val scale = (w.coerceAtMost(h)) * 0.010f
+        val scale = (w.coerceAtMost(h)) * 0.020f
         val step = 0.02f
 
         var t = 0f
