@@ -143,4 +143,8 @@
     <string name="fcm_home_entry_subtitle">Measure and record now</string>
     <string name="fcm_record_bp">Record BP</string>
     <string name="fcm_record_bg">Record BG</string>
+    <string name="stress_level">Stress Level</string>
+    <string name="stress_low">Low</string>
+    <string name="stress_medium">Medium</string>
+    <string name="stress_high">High</string>
 </resources>

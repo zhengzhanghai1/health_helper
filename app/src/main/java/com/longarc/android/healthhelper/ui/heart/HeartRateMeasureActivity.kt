@@ -16,7 +16,6 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.view.Surface
 import android.view.TextureView
-import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +23,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.wilddream.wordwhisper.app.R
 import com.wilddream.wordwhisper.app.data.HealthRepository
+import com.wilddream.wordwhisper.app.ui.common.RingProgressView
 import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.math.roundToInt
@@ -47,7 +47,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
     private lateinit var tvHint: TextView
     private lateinit var tvProgress: TextView
-    private lateinit var progressBar: ProgressBar
+    private lateinit var progressBar: RingProgressView
     private lateinit var cameraTexture: TextureView
 
     private var detecting = false
@@ -86,7 +86,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
             if (!torchEnabled) {
                 tvHint.text = getString(R.string.hr_waiting_camera)
                 tvStatus.text = getString(R.string.hr_waiting_camera)
-                progressBar.progress = 0
+                progressBar.setProgress(0)
                 tvProgress.text = "0%"
                 uiHandler.postDelayed(this, 120)
                 return
@@ -97,7 +97,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
             if (stats == null) {
                 tvHint.text = getString(R.string.hr_waiting_camera)
                 tvStatus.text = getString(R.string.hr_waiting_finger)
-                progressBar.progress = 0
+                progressBar.setProgress(0)
                 tvProgress.text = "0%"
                 uiHandler.postDelayed(this, 120)
                 return
@@ -125,7 +125,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
                 tvValue.text = "0 ${getString(R.string.bpm)}"
                 tvHint.text = getString(R.string.hr_no_finger)
                 tvStatus.text = getString(R.string.hr_waiting_finger)
-                progressBar.progress = 0
+                progressBar.setProgress(0)
                 tvProgress.text = "0%"
                 uiHandler.postDelayed(this, 120)
                 return
@@ -137,7 +137,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
                 // 业务逻辑：手指贴合初期先做稳定，减少手抖导致的误判。
                 tvHint.text = getString(R.string.hr_finger_detected)
                 tvStatus.text = getString(R.string.hr_collecting_signal)
-                progressBar.progress = 0
+                progressBar.setProgress(0)
                 tvProgress.text = "0%"
                 uiHandler.postDelayed(this, 120)
                 return
@@ -173,7 +173,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
             if (currentBpm !in 40..190 && progress >= 100) {
                 progress = 99
             }
-            progressBar.progress = progress
+            progressBar.setProgress(progress)
             tvProgress.text = "$progress%"
 
             if (progress >= 100) {
@@ -192,7 +192,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
                     return
                 }
                 // 业务逻辑：有数值但稳定性不足时继续采样，不直接结束。
-                progressBar.progress = 99
+                progressBar.setProgress(99)
                 tvProgress.text = "99%"
                 tvHint.text = getString(R.string.hr_hold_steady_more)
                 tvStatus.text = getString(R.string.hr_measuring)
@@ -283,7 +283,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         tvValue.text = "0 ${getString(R.string.bpm)}"
         tvStatus.text = getString(R.string.hr_waiting_camera)
         tvHint.text = getString(R.string.hr_no_finger)
-        progressBar.progress = 0
+        progressBar.setProgress(0)
         tvProgress.text = "0%"
 
         // 启动摄像头与闪光灯，随后按固定频率刷新测量 UI。
@@ -323,6 +323,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         closeCamera()
 
         val measuredAt = System.currentTimeMillis()
+        val stressLevel = evaluateStressLevel(currentBpm)
         // 完成后立即落库，历史页和报告页可直接复用同一条数据。
         HealthRepository.get(this).db.addHeartRate(currentBpm, measuredAt)
 
@@ -330,6 +331,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
             Intent(this, HeartRateReportActivity::class.java)
                 .putExtra(HeartRateReportActivity.EXTRA_BPM, currentBpm)
                 .putExtra(HeartRateReportActivity.EXTRA_TIME, measuredAt)
+                .putExtra(HeartRateReportActivity.EXTRA_STRESS_LEVEL, stressLevel)
         )
         finish()
     }
@@ -467,7 +469,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
             torchEnabled = false
             tvHint.text = getString(R.string.hr_flash_required)
             tvStatus.text = getString(R.string.hr_waiting_camera)
-            progressBar.progress = 0
+            progressBar.setProgress(0)
             tvProgress.text = "0%"
         }
     }
@@ -479,6 +481,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         } catch (_: Exception) {
             null
         } ?: return null
+
 
         return bitmap.usePixels { pixels ->
             val bw = bitmap.width
@@ -772,5 +775,39 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         }
         val bpm = (60_000f / (selectedLag * avgDt)).roundToInt()
         return bpm.takeIf { it in 40..190 }
+    }
+
+    private fun evaluateStressLevel(bpm: Int): Int {
+        if (bpm <= 0) return HeartRateReportActivity.STRESS_MEDIUM
+
+        val samples = stableBpmTimeline.map { it.second }
+        val std = if (samples.size >= 4) {
+            val mean = samples.average()
+            var variance = 0.0
+            for (v in samples) {
+                val d = v - mean
+                variance += d * d
+            }
+            kotlin.math.sqrt(variance / samples.size)
+        } else 0.0
+
+        // 业务逻辑：用心率水平 + 采样波动综合估算压力等级。
+        var score = 0
+        score += when {
+            bpm >= 100 -> 2
+            bpm >= 85 -> 1
+            else -> 0
+        }
+        score += when {
+            std >= 9.0 -> 2
+            std >= 6.0 -> 1
+            else -> 0
+        }
+
+        return when {
+            score >= 3 -> HeartRateReportActivity.STRESS_HIGH
+            score >= 1 -> HeartRateReportActivity.STRESS_MEDIUM
+            else -> HeartRateReportActivity.STRESS_LOW
+        }
     }
 }

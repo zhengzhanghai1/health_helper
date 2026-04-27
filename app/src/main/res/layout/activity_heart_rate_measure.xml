@@ -29,39 +29,43 @@
         android:textSize="16sp" />
 
     <FrameLayout
-        android:id="@+id/fl_hr_camera_preview"
-        android:layout_width="220dp"
-        android:layout_height="220dp"
+        android:id="@+id/fl_hr_ring_container"
+        android:layout_width="208dp"
+        android:layout_height="208dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_round_card"
-        android:clipToPadding="false"
-        android:padding="10dp">
+        android:layout_marginTop="12dp">
 
-        <TextureView
-            android:id="@+id/texture_hr_camera"
+        <com.wilddream.wordwhisper.app.ui.common.RingProgressView
+            android:id="@+id/progress_hr"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <com.wilddream.wordwhisper.app.ui.common.HeartCutoutOverlayView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+        <FrameLayout
+            android:id="@+id/fl_hr_camera_preview"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:layout_gravity="center"
+            android:background="@color/surface_bg"
+            android:clipToPadding="false"
+            android:padding="4dp">
+
+            <TextureView
+                android:id="@+id/texture_hr_camera"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <com.wilddream.wordwhisper.app.ui.common.HeartCutoutOverlayView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
     </FrameLayout>
-
-    <ProgressBar
-        android:id="@+id/progress_hr"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="12dp"
-        android:layout_marginTop="10dp"
-        android:max="100"
-        android:progress="0" />
 
     <TextView
         android:id="@+id/tv_hr_progress_text"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
         android:text="0%"
         android:textColor="@color/text_secondary"
         android:textSize="14sp" />

@@ -18,6 +18,7 @@ class HeartRateReportActivity : AppCompatActivity() {
 
         val bpm = intent.getIntExtra(EXTRA_BPM, 0)
         val measuredTime = intent.getLongExtra(EXTRA_TIME, System.currentTimeMillis())
+        val stressLevel = intent.getIntExtra(EXTRA_STRESS_LEVEL, STRESS_MEDIUM)
 
         findViewById<TextView>(R.id.tv_report_bpm).text = "$bpm ${getString(R.string.bpm)}"
         findViewById<TextView>(R.id.tv_report_time).text = DateTimeUtils.formatDateTime(measuredTime)
@@ -27,10 +28,20 @@ class HeartRateReportActivity : AppCompatActivity() {
             bpm <= 100 -> getString(R.string.normal_bg)
             else -> getString(R.string.high_bp)
         }
+        findViewById<TextView>(R.id.tv_report_stress).text = when (stressLevel) {
+            STRESS_LOW -> getString(R.string.stress_low)
+            STRESS_HIGH -> getString(R.string.stress_high)
+            else -> getString(R.string.stress_medium)
+        }
     }
 
     companion object {
         const val EXTRA_BPM = "extra_bpm"
         const val EXTRA_TIME = "extra_time"
+        const val EXTRA_STRESS_LEVEL = "extra_stress_level"
+
+        const val STRESS_LOW = 0
+        const val STRESS_MEDIUM = 1
+        const val STRESS_HIGH = 2
     }
 }

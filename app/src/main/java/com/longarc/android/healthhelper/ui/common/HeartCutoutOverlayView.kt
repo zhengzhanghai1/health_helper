@@ -2,13 +2,14 @@ package com.wilddream.wordwhisper.app.ui.common
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.util.AttributeSet
 import android.view.View
+import androidx.core.content.ContextCompat
+import com.wilddream.wordwhisper.app.R
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
@@ -22,7 +23,7 @@ class HeartCutoutOverlayView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xB3FFFFFF.toInt()
+        color = ContextCompat.getColor(context, R.color.surface_bg)
         style = Paint.Style.FILL
     }
 
