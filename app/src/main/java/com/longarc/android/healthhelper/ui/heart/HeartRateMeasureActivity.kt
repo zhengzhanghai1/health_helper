@@ -31,6 +31,10 @@ import kotlin.math.max
 
 // 页面：心率测量页
 class HeartRateMeasureActivity : AppCompatActivity() {
+    private enum class PulseType {
+        GREEN, RED
+    }
+
     private data class FrameStats(
         val red: Float,
         val green: Float,
@@ -69,7 +73,6 @@ class HeartRateMeasureActivity : AppCompatActivity() {
     private val fingerStableRequiredMs = 1200L
     private val measuringMs = 12000L
     private val maxMeasuringMs = 22000L
-    private val forceFinishMs = 30000L
     private var fingerConfidence = 0
 
     private val signalTimestamps = ArrayDeque<Long>()
@@ -77,6 +80,15 @@ class HeartRateMeasureActivity : AppCompatActivity() {
     private val bpmCandidates = ArrayDeque<Int>()
     private val stableBpmTimeline = ArrayDeque<Pair<Long, Int>>()
     private var highBpmStreak = 0
+
+    // 业务逻辑：参照 MainActivity.java 的节拍检测状态机（滚动均值 + 颜色状态切换）。
+    private var pulseType = PulseType.GREEN
+    private var pulseAverageIndex = 0
+    private val pulseAverageArray = IntArray(4)
+    private var pulseBeats = 0.0
+    private var pulseBeatsIndex = 0
+    private val pulseBeatsArray = IntArray(3)
+    private var pulseWindowStartMs = 0L
 
     private val uiHandler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
@@ -119,6 +131,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
                 bpmCandidates.clear()
                 stableBpmTimeline.clear()
                 highBpmStreak = 0
+                resetPulseDetector()
                 currentBpm = 0
                 liveBpm = 0
                 bpmStartMillis = 0L
@@ -149,7 +162,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
             tvStatus.text = getString(R.string.hr_measuring)
 
             addSignalSample(now, stats.pulseSignal)
-            val rawRealtimeBpm = estimateBpmAutoCorrelation() ?: estimateBpm() ?: estimateBpmRelaxed()
+            val rawRealtimeBpm = updateBpmFromReference(stats.red.roundToInt(), now)
             rawRealtimeBpm?.let { rawBpm ->
                 // 业务逻辑：实时显示当前算法值，不等待稳定输出。
                 liveBpm = rawBpm
@@ -166,36 +179,18 @@ class HeartRateMeasureActivity : AppCompatActivity() {
 
             val measuringElapsed = now - measuringStartMillis
             val progressElapsed = if (bpmStartMillis > 0L) now - bpmStartMillis else 0L
-            var progress = ((progressElapsed.toFloat() / measuringMs) * 100f)
+            val progress = ((progressElapsed.toFloat() / measuringMs) * 100f)
                 .toInt()
                 .coerceIn(0, 100)
-            // 业务逻辑：未得到有效心率前不进入 100%，避免“进度完成但没有真实结果”。
-            if (currentBpm !in 40..190 && progress >= 100) {
-                progress = 99
-            }
             progressBar.setProgress(progress)
             tvProgress.text = "$progress%"
 
             if (progress >= 100) {
-                val finalBpm = computeFinalBpm(relaxed = false)
-                if (finalBpm != null) {
-                    currentBpm = finalBpm
-                    tvValue.text = "$finalBpm ${getString(R.string.bpm)}"
-                    onMeasurementDone()
-                    return
+                if (currentBpm !in 40..190) {
+                    // 业务逻辑：若稳定值尚未形成，回退使用实时值完成本次测量。
+                    currentBpm = liveBpm.takeIf { it in 40..190 } ?: currentBpm
                 }
-                if (measuringElapsed >= forceFinishMs && currentBpm in 40..190) {
-                    val forced = computeFinalBpm(relaxed = true) ?: currentBpm
-                    currentBpm = forced
-                    tvValue.text = "$forced ${getString(R.string.bpm)}"
-                    onMeasurementDone()
-                    return
-                }
-                // 业务逻辑：有数值但稳定性不足时继续采样，不直接结束。
-                progressBar.setProgress(99)
-                tvProgress.text = "99%"
-                tvHint.text = getString(R.string.hr_hold_steady_more)
-                tvStatus.text = getString(R.string.hr_measuring)
+                onMeasurementDone()
                 return
             }
 
@@ -211,6 +206,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
                 bpmCandidates.clear()
                 stableBpmTimeline.clear()
                 highBpmStreak = 0
+                resetPulseDetector()
             }
 
             uiHandler.postDelayed(this, 120)
@@ -280,6 +276,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         bpmCandidates.clear()
         stableBpmTimeline.clear()
         highBpmStreak = 0
+        resetPulseDetector()
         tvValue.text = "0 ${getString(R.string.bpm)}"
         tvStatus.text = getString(R.string.hr_waiting_camera)
         tvHint.text = getString(R.string.hr_no_finger)
@@ -309,6 +306,7 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         bpmCandidates.clear()
         stableBpmTimeline.clear()
         highBpmStreak = 0
+        resetPulseDetector()
         liveBpm = 0
         bpmStartMillis = 0L
         fingerConfidence = 0
@@ -573,6 +571,71 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         }
     }
 
+    private fun resetPulseDetector() {
+        pulseType = PulseType.GREEN
+        pulseAverageArray.fill(0)
+        pulseAverageIndex = 0
+        pulseBeats = 0.0
+        pulseBeatsArray.fill(0)
+        pulseBeatsIndex = 0
+        pulseWindowStartMs = 0L
+    }
+
+    private fun updateBpmFromReference(redAvg: Int, nowMs: Long): Int? {
+        if (redAvg <= 0 || redAvg >= 255) return null
+        if (pulseWindowStartMs == 0L) pulseWindowStartMs = nowMs
+
+        var avgSum = 0
+        var avgCnt = 0
+        for (v in pulseAverageArray) {
+            if (v > 0) {
+                avgSum += v
+                avgCnt++
+            }
+        }
+        val rollingAverage = if (avgCnt > 0) (avgSum / avgCnt) else redAvg
+
+        var newType = pulseType
+        if (redAvg < rollingAverage) {
+            newType = PulseType.RED
+            if (newType != pulseType) {
+                pulseBeats++
+            }
+        } else if (redAvg > rollingAverage) {
+            newType = PulseType.GREEN
+        }
+
+        pulseAverageArray[pulseAverageIndex] = redAvg
+        pulseAverageIndex = (pulseAverageIndex + 1) % pulseAverageArray.size
+        if (newType != pulseType) {
+            pulseType = newType
+        }
+
+        val totalSec = (nowMs - pulseWindowStartMs) / 1000.0
+        if (totalSec < 2.0) return null
+
+        val dpm = ((pulseBeats / totalSec) * 60.0).roundToInt()
+        pulseWindowStartMs = nowMs
+        pulseBeats = 0.0
+
+        // 业务逻辑：与参考实现一致，过滤明显无效区间与过暗场景。
+        if (dpm !in 30..180 || redAvg < 40) return null
+
+        pulseBeatsArray[pulseBeatsIndex] = dpm
+        pulseBeatsIndex = (pulseBeatsIndex + 1) % pulseBeatsArray.size
+
+        var beatSum = 0
+        var beatCnt = 0
+        for (v in pulseBeatsArray) {
+            if (v > 0) {
+                beatSum += v
+                beatCnt++
+            }
+        }
+        if (beatCnt == 0) return null
+        return beatSum / beatCnt
+    }
+
     private fun applyStableBpm(rawBpm: Int): Int? {
         if (rawBpm !in 40..190) return null
 
@@ -602,32 +665,6 @@ class HeartRateMeasureActivity : AppCompatActivity() {
         val delta = smoothed - currentBpm
         if (abs(delta) <= 3) return smoothed
         return currentBpm + delta.coerceIn(-3, 3)
-    }
-
-    private fun computeFinalBpm(relaxed: Boolean): Int? {
-        if (stableBpmTimeline.size < 8) return null
-        val samples = stableBpmTimeline.map { it.second }
-        val sorted = samples.sorted()
-        val trim = (sorted.size * 0.2f).toInt().coerceAtMost((sorted.size - 1) / 2)
-        val trimmed = sorted.subList(trim, sorted.size - trim)
-        if (trimmed.isEmpty()) return null
-
-        val mean = trimmed.average()
-        var variance = 0.0
-        for (v in trimmed) {
-            val d = v - mean
-            variance += d * d
-        }
-        val std = kotlin.math.sqrt(variance / trimmed.size)
-        val range = trimmed.last() - trimmed.first()
-
-        // 业务逻辑：最终上报前要求波动在可接受范围内，降低两次测量差异。
-        val stdLimit = if (relaxed) 12.0 else 8.0
-        val rangeLimit = if (relaxed) 30 else 22
-        if (std > stdLimit || range > rangeLimit) return null
-
-        val median = trimmed[trimmed.size / 2]
-        return ((median + mean) / 2.0).roundToInt().coerceIn(40, 190)
     }
 
     private fun estimateBpm(): Int? {
