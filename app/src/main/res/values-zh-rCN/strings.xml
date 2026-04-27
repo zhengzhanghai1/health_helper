@@ -86,6 +86,8 @@
     <string name="time">时间</string>
     <string name="weekdays">星期</string>
     <string name="delete">删除</string>
+    <string name="enabled">已开启</string>
+    <string name="disabled">已关闭</string>
     <string name="choose_language">选择语言</string>
     <string name="sample_privacy">应用默认仅将记录保存在本地设备，不上传云端。</string>
     <string name="camera_permission_needed">心率测量需要相机权限。</string>

@@ -12,7 +12,7 @@ import com.wilddream.wordwhisper.app.model.Reminder
 class ReminderAdapter(
     private var items: List<ReminderRow>,
     private val onToggle: (Reminder, Boolean) -> Unit,
-    private val onLongClick: (Reminder) -> Unit
+    private val onClick: (Reminder) -> Unit
 ) : RecyclerView.Adapter<ReminderAdapter.VH>() {
 
     data class ReminderRow(
@@ -42,9 +42,8 @@ class ReminderAdapter(
             onToggle(item.reminder, isChecked)
         }
 
-        holder.itemView.setOnLongClickListener {
-            onLongClick(item.reminder)
-            true
+        holder.itemView.setOnClickListener {
+            onClick(item.reminder)
         }
     }
 

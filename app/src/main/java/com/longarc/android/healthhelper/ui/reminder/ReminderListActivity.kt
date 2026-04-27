@@ -63,11 +63,8 @@ class ReminderListActivity : AppCompatActivity() {
                 }
                 recycler.post { loadData() }
             },
-            onLongClick = { reminder ->
-                db.deleteReminder(reminder.id)
-                ReminderScheduler.cancel(this, reminder.id)
-                Toast.makeText(this, R.string.record_deleted, Toast.LENGTH_SHORT).show()
-                loadData()
+            onClick = { reminder ->
+                showReminderDetail(reminder)
             }
         )
         recycler.adapter = adapter
@@ -137,6 +134,51 @@ class ReminderListActivity : AppCompatActivity() {
                 line2 = "$time · $days"
             )
         })
+    }
+
+    private fun showReminderDetail(reminder: Reminder) {
+        val content = layoutInflater.inflate(R.layout.dialog_reminder_detail, null)
+        content.findViewById<TextView>(R.id.tv_reminder_detail_type).text =
+            UiTextMapper.recordKindText(this, reminder.kind)
+        content.findViewById<TextView>(R.id.tv_reminder_detail_time).text =
+            String.format("%02d:%02d", reminder.hour, reminder.minute)
+        content.findViewById<TextView>(R.id.tv_reminder_detail_weekdays).text =
+            weekdaysText(reminder.weekdaysMask)
+        content.findViewById<TextView>(R.id.tv_reminder_detail_status).text =
+            getString(if (reminder.enabled) R.string.enabled else R.string.disabled)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.detail)
+            .setView(content)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                deleteReminder(reminder)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_round)
+    }
+
+    private fun deleteReminder(reminder: Reminder) {
+        db.deleteReminder(reminder.id)
+        ReminderScheduler.cancel(this, reminder.id)
+        Toast.makeText(this, R.string.record_deleted, Toast.LENGTH_SHORT).show()
+        loadData()
+    }
+
+    private fun weekdaysText(weekdaysMask: Int): String {
+        if (weekdaysMask == 0) return getString(R.string.all)
+        val weekdaysNames = listOf(
+            getString(R.string.monday_short),
+            getString(R.string.tuesday_short),
+            getString(R.string.wednesday_short),
+            getString(R.string.thursday_short),
+            getString(R.string.friday_short),
+            getString(R.string.saturday_short),
+            getString(R.string.sunday_short)
+        )
+        return weekdaysNames.mapIndexedNotNull { idx, day ->
+            if ((weekdaysMask and (1 shl idx)) != 0) day else null
+        }.joinToString(",")
     }
 
     private fun showAddDialog() {
@@ -218,5 +260,7 @@ class ReminderListActivity : AppCompatActivity() {
     companion object {
         private const val REQUEST_NOTIFICATION_PERMISSION = 3001
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
 }

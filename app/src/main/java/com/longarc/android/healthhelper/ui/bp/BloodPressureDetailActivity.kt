@@ -24,7 +24,7 @@ class BloodPressureDetailActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_top_back).setOnClickListener { finish() }
         findViewById<ImageView>(R.id.btn_top_action).apply {
             visibility = View.VISIBLE
-            setImageResource(android.R.drawable.ic_menu_delete)
+            setImageResource(R.drawable.ic_delete_custom)
             setOnClickListener { deleteRecord() }
         }
 

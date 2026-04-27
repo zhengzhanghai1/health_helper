@@ -36,4 +36,12 @@
         android:thumbTint="@color/reminder_switch_thumb_tint"
         android:trackTint="@color/reminder_switch_track_tint" />
 
+    <ImageView
+        android:id="@+id/iv_reminder_arrow"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/detail"
+        android:src="@drawable/ic_chevron_right_small" />
+
 </LinearLayout>

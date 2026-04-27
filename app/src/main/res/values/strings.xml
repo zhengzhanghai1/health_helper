@@ -86,6 +86,8 @@
     <string name="time">Time</string>
     <string name="weekdays">Weekdays</string>
     <string name="delete">Delete</string>
+    <string name="enabled">Enabled</string>
+    <string name="disabled">Disabled</string>
     <string name="choose_language">Choose Language</string>
     <string name="sample_privacy">This app stores all records only on your device. No cloud upload by default.</string>
     <string name="camera_permission_needed">Camera permission is required for heart-rate measurement.</string>
