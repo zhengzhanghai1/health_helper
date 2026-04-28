@@ -106,138 +106,139 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="@string/health_diary"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
 
             <LinearLayout
                 android:id="@+id/btn_go_bp"
-                android:layout_width="0dp"
-                android:layout_height="170dp"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="108dp"
                 android:background="@drawable/bg_card_bp"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp"
                 android:clickable="true"
                 android:focusable="true">
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:gravity="start|top"
-                    android:textAlignment="viewStart"
-                    android:text="@string/blood_pressure"
-                    android:textStyle="bold"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    app:autoSizeTextType="uniform"
-                    app:autoSizeMinTextSize="9.5sp"
-                    app:autoSizeMaxTextSize="17sp"
-                    app:autoSizeStepGranularity="1sp" />
-
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="2"
-                    android:gravity="end|center_vertical">
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical">
 
-                    <ImageView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        android:src="@drawable/ic_bp_device"
-                        android:scaleType="fitCenter"
-                        android:contentDescription="@string/blood_pressure" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="bottom"
+                        android:textAlignment="viewStart"
+                        android:text="@string/blood_pressure"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="14sp"
+                        app:autoSizeMaxTextSize="20sp"
+                        app:autoSizeStepGranularity="1sp" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tv_home_bp_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_weight="1"
+                        android:gravity="top"
+                        android:textAlignment="viewStart"
+                        android:text="100/60 mmHg"
+                        android:textColor="@color/type_low"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="16sp"
+                        app:autoSizeMaxTextSize="23sp"
+                        app:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/tv_home_bp_value"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:gravity="start|bottom"
-                    android:textAlignment="viewStart"
-                    android:text="100/60 mmHg"
-                    android:textColor="@color/type_low"
-                    android:textStyle="bold"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    app:autoSizeTextType="uniform"
-                    app:autoSizeMinTextSize="10sp"
-                    app:autoSizeMaxTextSize="20sp"
-                    app:autoSizeStepGranularity="1sp" />
+                <ImageView
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:layout_marginStart="12dp"
+                    android:src="@drawable/ic_bp_device"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/blood_pressure" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/btn_go_bg"
-                android:layout_width="0dp"
-                android:layout_height="170dp"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="108dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_card_bg"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp"
                 android:clickable="true"
                 android:focusable="true">
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:gravity="start|top"
-                    android:textAlignment="viewStart"
-                    android:text="@string/blood_sugar"
-                    android:textStyle="bold"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    app:autoSizeTextType="uniform"
-                    app:autoSizeMinTextSize="9.5sp"
-                    app:autoSizeMaxTextSize="17sp"
-                    app:autoSizeStepGranularity="1sp" />
-
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="2"
-                    android:gravity="end|center_vertical">
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical">
 
-                    <ImageView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        android:src="@drawable/ic_bg_device"
-                        android:scaleType="fitCenter"
-                        android:contentDescription="@string/blood_sugar" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="bottom"
+                        android:textAlignment="viewStart"
+                        android:text="@string/blood_sugar"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="14sp"
+                        app:autoSizeMaxTextSize="20sp"
+                        app:autoSizeStepGranularity="1sp" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tv_home_bg_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_weight="1"
+                        android:gravity="top"
+                        android:textAlignment="viewStart"
+                        android:text="4.0 mmol/L"
+                        android:textColor="@color/type_hyper"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="16sp"
+                        app:autoSizeMaxTextSize="23sp"
+                        app:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/tv_home_bg_value"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:gravity="start|bottom"
-                    android:textAlignment="viewStart"
-                    android:text="4.0 mmol/L"
-                    android:textColor="@color/type_hyper"
-                    android:textStyle="bold"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    app:autoSizeTextType="uniform"
-                    app:autoSizeMinTextSize="10sp"
-                    app:autoSizeMaxTextSize="20sp"
-                    app:autoSizeStepGranularity="1sp" />
+                <ImageView
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:layout_marginStart="12dp"
+                    android:src="@drawable/ic_bg_device"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/blood_sugar" />
             </LinearLayout>
 
         </LinearLayout>
