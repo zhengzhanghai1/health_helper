@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
@@ -27,8 +28,12 @@ import com.wilddream.wordwhisper.app.ui.bp.HomeBloodPressureTrackerActivity
 import com.wilddream.wordwhisper.app.ui.heart.HeartRateHistoryActivity
 import com.wilddream.wordwhisper.app.ui.heart.HeartRateMeasureActivity
 import com.wilddream.wordwhisper.app.util.FcmManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class HomeFragment : Fragment() {
+    private var homeDateView: TextView? = null
     private var bpValueView: TextView? = null
     private var bgValueView: TextView? = null
     private var hrLatestView: TextView? = null
@@ -43,6 +48,7 @@ class HomeFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        homeDateView = view.findViewById(R.id.tv_home_date)
         bpValueView = view.findViewById(R.id.tv_home_bp_value)
         bgValueView = view.findViewById(R.id.tv_home_bg_value)
         hrLatestView = view.findViewById(R.id.tv_home_hr_latest)
@@ -77,6 +83,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        updateHomeDate()
         refreshLatestRecords()
         startCardAnimations()
         // 每次启动后首次进入首页触发一次本地通知。
@@ -86,6 +93,13 @@ class HomeFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         heartAnimView?.clearAnimation()
+    }
+
+    private fun updateHomeDate() {
+        // 首页顶部按系统语言展示“月日 + 星期”，避免 App 名称硬编码。
+        val locale = Locale.getDefault()
+        val pattern = DateFormat.getBestDateTimePattern(locale, "MMMdEEEE")
+        homeDateView?.text = SimpleDateFormat(pattern, locale).format(Date())
     }
 
     private fun refreshLatestRecords() {

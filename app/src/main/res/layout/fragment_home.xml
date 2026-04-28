@@ -18,11 +18,11 @@
             android:paddingBottom="24dp">
 
         <TextView
+            android:id="@+id/tv_home_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="PulseSense"
             android:textStyle="bold"
-            android:textSize="40sp"
+            android:textSize="22sp"
             android:textColor="@color/primary_green_dark" />
 
         <LinearLayout
