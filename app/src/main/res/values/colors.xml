@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary_green">#55D60F</color>
-    <color name="primary_green_dark">#39B90A</color>
-    <color name="surface_bg">#F3F8F0</color>
+    <color name="primary_green">#18C9BA</color>
+    <color name="primary_green_dark">#008C86</color>
+    <color name="surface_bg">#F2FAF9</color>
     <color name="card_bg">#FFFFFF</color>
     <color name="text_primary">#1A1A1A</color>
     <color name="text_secondary">#6F6F6F</color>
     <color name="type_low">#1976D2</color>
-    <color name="type_ideal">#10B981</color>
-    <color name="type_normal">#44C01E</color>
+    <color name="type_ideal">#12B8A6</color>
+    <color name="type_normal">#18C9BA</color>
     <color name="type_high">#FF9800</color>
     <color name="type_hyper">#F4511E</color>
-    <color name="reminder_switch_on">#2F80ED</color>
-    <color name="reminder_switch_on_track">#8EC2FF</color>
+    <color name="reminder_switch_on">#008C86</color>
+    <color name="reminder_switch_on_track">#86DDD6</color>
     <color name="reminder_weekday_checked">#FF8A00</color>
 </resources>
