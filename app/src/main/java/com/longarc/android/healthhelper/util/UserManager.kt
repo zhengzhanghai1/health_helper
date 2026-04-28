@@ -8,6 +8,7 @@ object UserManager {
     private const val PREFS = "user_prefs"
     private const val KEY_USER_ID = "user_id"
     private const val KEY_INSTALL_UTC_MS = "install_utc_ms"
+    private const val MS_PER_HOUR = 60L * 60L * 1000L
     private const val MS_PER_DAY = 24L * 60L * 60L * 1000L
     @Volatile
     private var cachedUserId: String? = null
@@ -52,6 +53,17 @@ object UserManager {
     fun isDay(context: Context, day: Int): Boolean {
         if (day < 0) return false
         return dayNumber(context) == day
+    }
+
+    /**
+     * 判断从首次安装启动到现在，是否已经超过指定小时数。
+     */
+    fun isInstalledOverHours(context: Context, hours: Int): Boolean {
+        if (hours < 0) return false
+        val installUtcMs = ensureInstallUtcMs(context)
+        val elapsedMs = System.currentTimeMillis() - installUtcMs
+        // 业务逻辑：这里按真实经过时长计算，和 Day 逻辑的 UTC 自然日不同。
+        return elapsedMs >= hours * MS_PER_HOUR
     }
 
     /**
