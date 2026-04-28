@@ -6,6 +6,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.wilddream.wordwhisper.app.R
 
 object SystemBarInsets {
     /**
@@ -13,6 +15,12 @@ object SystemBarInsets {
      */
     fun applyEdgeToEdge(activity: AppCompatActivity, includeBottomInset: Boolean = true) {
         WindowCompat.setDecorFitsSystemWindows(activity.window, false)
+        activity.window.navigationBarColor = activity.getColor(android.R.color.white)
+        activity.window.statusBarColor = activity.getColor(R.color.surface_bg)
+        WindowInsetsControllerCompat(activity.window, activity.window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
 
         val content = activity.findViewById<ViewGroup>(android.R.id.content)
         val root: View = content.getChildAt(0) ?: return

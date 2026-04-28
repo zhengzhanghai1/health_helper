@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.wilddream.wordwhisper.app.data.HealthRepository
@@ -27,6 +28,12 @@ class MainActivity : AppCompatActivity() {
 
         // 业务逻辑：主页面启用安全区适配，避免打孔屏/状态栏/手势区遮挡关键 UI。
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.navigationBarColor = getColor(android.R.color.white)
+        window.statusBarColor = getColor(R.color.surface_bg)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
 
         // 启动页已完成 SDK 初始化，主页仅加载业务数据。
         HealthRepository.get(this).db.seedIfEmpty()

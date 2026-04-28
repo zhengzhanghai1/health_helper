@@ -16,6 +16,7 @@ import com.wilddream.wordwhisper.app.ui.bg.BloodSugarHistoryActivity
 import com.wilddream.wordwhisper.app.ui.common.BloodSugarBarChartView
 import com.wilddream.wordwhisper.app.ui.common.UiTextMapper
 import com.wilddream.wordwhisper.app.ui.reminder.ReminderListActivity
+import java.util.Calendar
 
 class BloodSugarTrackerFragment : Fragment() {
     private lateinit var stateLabel: TextView
@@ -68,9 +69,23 @@ class BloodSugarTrackerFragment : Fragment() {
 
     private fun refresh(state: BloodSugarState) {
         refreshStateLabel()
-        // 图表展示当前状态下全部历史，按时间升序绘制趋势。
+        // 业务逻辑：血糖记录页默认展示最近 7 天，避免历史数据过多导致图表拥挤。
+        val startMs = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_MONTH, -6)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val endMs = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 23)
+            set(Calendar.MINUTE, 59)
+            set(Calendar.SECOND, 59)
+            set(Calendar.MILLISECOND, 999)
+        }.timeInMillis
         val records = HealthRepository.get(requireContext()).db
             .getBloodSugarHistory(state, 500)
+            .filter { it.measuredAt in startMs..endMs }
             .sortedBy { it.measuredAt }
         bgChart.setRecords(records)
     }
