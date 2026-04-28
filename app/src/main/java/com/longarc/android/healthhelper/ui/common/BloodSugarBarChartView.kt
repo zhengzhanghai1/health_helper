@@ -30,6 +30,12 @@ class BloodSugarBarChartView @JvmOverloads constructor(
         textSize = sp(11f)
         textAlign = Paint.Align.CENTER
     }
+    private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = context.getColor(R.color.text_primary)
+        textSize = sp(10f)
+        textAlign = Paint.Align.CENTER
+        isFakeBoldText = true
+    }
     private val yLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.text_secondary)
         textSize = sp(10f)
@@ -54,7 +60,7 @@ class BloodSugarBarChartView @JvmOverloads constructor(
 
         val left = paddingLeft + dp(38f)
         val right = width - paddingRight.toFloat()
-        val top = paddingTop.toFloat()
+        val top = paddingTop + dp(18f)
         val bottom = height - paddingBottom - dp(22f)
         if (right <= left || bottom <= top) return
 
@@ -81,6 +87,9 @@ class BloodSugarBarChartView @JvmOverloads constructor(
             val yTop = valueToY(item.valueMmolL, yMin, yRange, top, bottom)
             barPaint.color = colorForType(item.type)
             canvas.drawRect(RectF(cx - barWidth / 2f, yTop, cx + barWidth / 2f, bottom), barPaint)
+            val valueText = String.format(Locale.getDefault(), "%.1f", item.valueMmolL)
+            val valueY = (yTop - dp(5f)).coerceAtLeast(top - dp(4f))
+            canvas.drawText(valueText, cx, valueY, valuePaint)
             canvas.drawText(xLabelFormat.format(Date(item.measuredAt)), cx, height - dp(6f), xLabelPaint)
         }
     }

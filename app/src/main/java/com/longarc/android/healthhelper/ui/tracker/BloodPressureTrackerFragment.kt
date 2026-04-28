@@ -63,10 +63,10 @@ class BloodPressureTrackerFragment : Fragment() {
         bindSummaryModeSwitcher(view)
 
         view.findViewById<View>(R.id.btn_bp_add).setOnClickListener {
-            startActivity(Intent(requireContext(), AddBloodPressureActivity::class.java))
+            startActivity(Intent(requireContext(), BloodPressureHistoryActivity::class.java))
         }
         view.findViewById<View>(R.id.btn_bp_history).setOnClickListener {
-            startActivity(Intent(requireContext(), BloodPressureHistoryActivity::class.java))
+            startActivity(Intent(requireContext(), AddBloodPressureActivity::class.java))
         }
         view.findViewById<View>(R.id.btn_bp_reminder).setOnClickListener {
             startActivity(Intent(requireContext(), ReminderListActivity::class.java))

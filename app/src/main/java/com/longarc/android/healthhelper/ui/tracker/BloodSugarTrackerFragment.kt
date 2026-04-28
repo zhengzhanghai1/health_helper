@@ -51,10 +51,10 @@ class BloodSugarTrackerFragment : Fragment() {
         refreshStateLabel()
 
         view.findViewById<View>(R.id.btn_bg_add).setOnClickListener {
-            startActivity(Intent(requireContext(), AddBloodSugarActivity::class.java))
+            startActivity(Intent(requireContext(), BloodSugarHistoryActivity::class.java))
         }
         view.findViewById<View>(R.id.btn_bg_history).setOnClickListener {
-            startActivity(Intent(requireContext(), BloodSugarHistoryActivity::class.java))
+            startActivity(Intent(requireContext(), AddBloodSugarActivity::class.java))
         }
         view.findViewById<View>(R.id.btn_bg_reminder).setOnClickListener {
             startActivity(Intent(requireContext(), ReminderListActivity::class.java))
