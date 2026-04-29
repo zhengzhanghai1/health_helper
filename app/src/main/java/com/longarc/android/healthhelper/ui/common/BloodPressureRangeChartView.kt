@@ -2,6 +2,7 @@ package com.wilddream.wordwhisper.app.ui.common
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
@@ -23,6 +24,15 @@ class BloodPressureRangeChartView @JvmOverloads constructor(
     private val axisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFB0B0B0.toInt()
         strokeWidth = dp(1f)
+    }
+    private val xAxisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0x338C8C8C
+        strokeWidth = dp(1f)
+    }
+    private val yGridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0x338C8C8C
+        strokeWidth = dp(1f)
+        pathEffect = DashPathEffect(floatArrayOf(dp(5f), dp(5f)), 0f)
     }
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.type_normal)
@@ -67,8 +77,7 @@ class BloodPressureRangeChartView @JvmOverloads constructor(
 
         if (right <= left || bottom <= top) return
 
-        canvas.drawLine(left, bottom, right, bottom, axisPaint)
-        canvas.drawLine(left, top, left, bottom, axisPaint)
+        canvas.drawLine(left, bottom, right, bottom, xAxisPaint)
 
         if (points.isEmpty()) {
             canvas.drawText(
@@ -85,7 +94,7 @@ class BloodPressureRangeChartView @JvmOverloads constructor(
         val yMin = min(50, (minDia / 10) * 10)
         val yMax = max(200, ((maxSys + 9) / 10) * 10)
         val yRange = max(1, yMax - yMin).toFloat()
-        drawYLabels(canvas, left, top, bottom, yMin, yMax)
+        drawYLabels(canvas, left, right, top, bottom, yMin, yMax)
 
         val count = points.size
         val slotWidth = (right - left) / count
@@ -96,9 +105,16 @@ class BloodPressureRangeChartView @JvmOverloads constructor(
             val yTop = valueToY(item.systolic, yMin, yRange, top, bottom)
             val yBottom = valueToY(item.diastolic, yMin, yRange, top, bottom)
             barPaint.color = colorForType(item.type)
-            canvas.drawRect(RectF(cx - barWidth / 2f, yTop, cx + barWidth / 2f, yBottom), barPaint)
-            val valueY = (yTop - dp(5f)).coerceAtLeast(top - dp(4f))
-            canvas.drawText("${item.systolic}/${item.diastolic}", cx, valueY, valuePaint)
+            canvas.drawRoundRect(
+                RectF(cx - barWidth / 2f, yTop, cx + barWidth / 2f, yBottom),
+                dp(6f),
+                dp(6f),
+                barPaint
+            )
+            val systolicY = (yTop - dp(5f)).coerceAtLeast(top - dp(4f))
+            val diastolicY = (yBottom + dp(13f)).coerceAtMost(bottom - dp(3f))
+            canvas.drawText(item.systolic.toString(), cx, systolicY, valuePaint)
+            canvas.drawText(item.diastolic.toString(), cx, diastolicY, valuePaint)
             canvas.drawText(xLabelFormat.format(Date(item.measuredAt)), cx, height - dp(6f), textPaint)
         }
     }
@@ -113,7 +129,15 @@ class BloodPressureRangeChartView @JvmOverloads constructor(
         }
     }
 
-    private fun drawYLabels(canvas: Canvas, axisLeft: Float, top: Float, bottom: Float, yMin: Int, yMax: Int) {
+    private fun drawYLabels(
+        canvas: Canvas,
+        axisLeft: Float,
+        chartRight: Float,
+        top: Float,
+        bottom: Float,
+        yMin: Int,
+        yMax: Int
+    ) {
         val range = (yMax - yMin).coerceAtLeast(10)
         val approxStep = (range / 4f)
         val valueStep = ((kotlin.math.ceil(approxStep / 10f).toInt()).coerceAtLeast(1)) * 10
@@ -126,7 +150,11 @@ class BloodPressureRangeChartView @JvmOverloads constructor(
             val baseline = y + baseAdjust
             val textTop = baseline + fm.top
             if (textTop >= top) {
-                canvas.drawLine(axisLeft - dp(4f), y, axisLeft, y, axisPaint)
+                // 底部已经有 X 轴实线，最底部刻度不再叠加虚线。
+                if (y < bottom - dp(1f)) {
+                    // Y 轴刻度用淡色虚线横向贯穿图表，提升读数参考但不抢柱状图视觉重点。
+                    canvas.drawLine(axisLeft, y, chartRight, y, yGridPaint)
+                }
                 canvas.drawText(value.toString(), axisLeft - dp(6f), baseline, yLabelPaint)
             }
             value += valueStep
